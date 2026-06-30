@@ -1,0 +1,9 @@
+services:
+  app-winter:
+    build:
+      context: .
+    image: app-winter:latest
+    container_name: app-winter
+    restart: unless-stopped
+    ports:
+      - "8088:80"

@@ -1,0 +1,820 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Winter Garden | Aumentos escolares</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172026;
+      --muted: #66707a;
+      --line: #d9e1e5;
+      --paper: #fbfcfa;
+      --panel: #ffffff;
+      --sage: #587469;
+      --sage-dark: #315448;
+      --coral: #d96b52;
+      --gold: #d79a34;
+      --sky: #3d78a7;
+      --soft: #edf4ef;
+      --shadow: 0 18px 55px rgba(34, 53, 61, .12);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(180deg, #f6f8f3 0%, #eef5f6 52%, #f8f5ee 100%);
+      color: var(--ink);
+    }
+
+    button, input, select {
+      font: inherit;
+    }
+
+    .app-shell {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 34px;
+    }
+
+    header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 18px;
+      align-items: end;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .eyebrow {
+      color: var(--sage-dark);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(30px, 5vw, 56px);
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      max-width: 720px;
+      line-height: 1.5;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .btn {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--ink);
+      min-height: 42px;
+      padding: 0 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(49, 84, 72, .08);
+      transition: transform .16s ease, border-color .16s ease, background .16s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      border-color: #abc0b8;
+    }
+
+    .btn.primary {
+      background: var(--sage-dark);
+      color: white;
+      border-color: var(--sage-dark);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 330px minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      background: rgba(255, 255, 255, .88);
+      border: 1px solid rgba(191, 207, 210, .74);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .control-panel {
+      padding: 18px;
+      position: sticky;
+      top: 18px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      color: #304149;
+    }
+
+    select, input[type="number"] {
+      width: 100%;
+      min-height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0 12px;
+      background: white;
+      color: var(--ink);
+      outline: none;
+    }
+
+    select:focus, input:focus {
+      border-color: var(--sage);
+      box-shadow: 0 0 0 3px rgba(88, 116, 105, .16);
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    .mini-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .metric {
+      background: var(--soft);
+      border: 1px solid #d9e7de;
+      border-radius: 8px;
+      padding: 12px;
+      min-height: 94px;
+    }
+
+    .metric span {
+      color: var(--muted);
+      display: block;
+      font-size: 12px;
+      line-height: 1.25;
+    }
+
+    .metric strong {
+      display: block;
+      margin-top: 8px;
+      font-size: 24px;
+      line-height: 1.1;
+    }
+
+    .main {
+      display: grid;
+      gap: 18px;
+    }
+
+    .dashboard {
+      padding: 18px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .dash-item {
+      border-radius: 8px;
+      padding: 14px;
+      background: #f8faf8;
+      border: 1px solid #dde6df;
+      min-height: 112px;
+    }
+
+    .dash-item .label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .dash-item .value {
+      font-size: clamp(24px, 3.2vw, 36px);
+      line-height: 1.05;
+      font-weight: 850;
+      margin-top: 10px;
+      word-break: break-word;
+    }
+
+    .dash-item .hint {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 8px;
+      line-height: 1.35;
+    }
+
+    .table-panel {
+      overflow: hidden;
+    }
+
+    .table-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .table-head h2 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .badge {
+      color: var(--sage-dark);
+      background: var(--soft);
+      border: 1px solid #d3e4d8;
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .scroll {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+    }
+
+    th, td {
+      border-bottom: 1px solid #e7ecef;
+      padding: 10px 12px;
+      text-align: right;
+      vertical-align: middle;
+    }
+
+    th {
+      background: #f4f7f4;
+      color: #4d5c64;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0;
+    }
+
+    th:first-child, td:first-child {
+      text-align: left;
+      width: 150px;
+      font-weight: 800;
+    }
+
+    td input {
+      text-align: right;
+      height: 38px;
+      min-height: 38px;
+      padding: 0 10px;
+    }
+
+    .pct {
+      font-weight: 850;
+    }
+
+    .pct.good { color: var(--sage-dark); }
+    .pct.warn { color: var(--gold); }
+    .pct.hot { color: var(--coral); }
+    .muted { color: var(--muted); }
+
+    .chart-panel {
+      padding: 18px;
+    }
+
+    .chart-title {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .chart-title h2 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .bars {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 10px;
+      height: 240px;
+      align-items: end;
+      border-left: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      padding: 10px 8px 0 12px;
+      background: linear-gradient(180deg, rgba(255,255,255,.5), rgba(244,247,244,.72));
+      border-radius: 8px;
+    }
+
+    .bar-wrap {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .bar {
+      width: 100%;
+      max-width: 46px;
+      min-height: 2px;
+      border-radius: 8px 8px 0 0;
+      background: linear-gradient(180deg, var(--sky), var(--sage-dark));
+      position: relative;
+    }
+
+    .bar-label {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .bar-value {
+      font-size: 11px;
+      font-weight: 850;
+      color: #324047;
+      min-height: 15px;
+    }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      background: #172026;
+      color: white;
+      padding: 12px 14px;
+      border-radius: 8px;
+      box-shadow: 0 14px 40px rgba(0,0,0,.22);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity .18s ease, transform .18s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 900px) {
+      header, .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .actions {
+        justify-content: flex-start;
+      }
+
+      .control-panel {
+        position: static;
+      }
+
+      .dashboard {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 560px) {
+      .app-shell {
+        width: min(100% - 20px, 1180px);
+        padding-top: 18px;
+      }
+
+      .dashboard, .mini-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .actions {
+        width: 100%;
+      }
+
+      .btn {
+        flex: 1 1 150px;
+        justify-content: center;
+      }
+
+      .bars {
+        gap: 6px;
+      }
+
+      .bar-label, .bar-value {
+        font-size: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <header>
+      <section class="brand">
+        <div class="eyebrow">Control de cuotas 2026</div>
+        <h1>Winter Garden</h1>
+        <p class="subtitle">Cargá el costo mensual de la escuela y la app calcula automáticamente el aumento mensual, acumulado anual y promedio para cada nivel.</p>
+      </section>
+      <section class="actions" aria-label="Acciones">
+        <button class="btn" id="exportBtn" type="button">Exportar CSV</button>
+        <button class="btn" id="resetBtn" type="button">Restaurar base</button>
+        <button class="btn primary" id="saveBtn" type="button">Guardar</button>
+      </section>
+    </header>
+
+    <section class="layout">
+      <aside class="panel control-panel">
+        <div class="field">
+          <label for="levelSelect">Nivel / concepto</label>
+          <select id="levelSelect"></select>
+        </div>
+        <div class="field">
+          <label for="quickMonth">Carga rápida</label>
+          <select id="quickMonth"></select>
+        </div>
+        <div class="field">
+          <label for="quickAmount">Importe del mes</label>
+          <input id="quickAmount" type="number" min="0" step="100" placeholder="Ej: 410000">
+        </div>
+        <button class="btn primary" id="applyQuickBtn" type="button" style="width: 100%; justify-content: center;">Aplicar importe</button>
+
+        <div class="mini-grid">
+          <div class="metric">
+            <span>Primer importe</span>
+            <strong id="firstMetric">$0</strong>
+          </div>
+          <div class="metric">
+            <span>Último importe</span>
+            <strong id="lastMetric">$0</strong>
+          </div>
+          <div class="metric">
+            <span>Meses cargados</span>
+            <strong id="loadedMetric">0</strong>
+          </div>
+          <div class="metric">
+            <span>Proyección dic.</span>
+            <strong id="projectionMetric">$0</strong>
+          </div>
+        </div>
+      </aside>
+
+      <section class="main">
+        <section class="panel dashboard" aria-label="Resumen">
+          <article class="dash-item">
+            <div class="label">Aumento acumulado</div>
+            <div class="value" id="annualIncrease">0%</div>
+            <div class="hint">Desde el primer mes cargado hasta el último.</div>
+          </article>
+          <article class="dash-item">
+            <div class="label">Último aumento</div>
+            <div class="value" id="lastIncrease">0%</div>
+            <div class="hint" id="lastIncreaseHint">Sin comparación todavía.</div>
+          </article>
+          <article class="dash-item">
+            <div class="label">Promedio mensual</div>
+            <div class="value" id="avgIncrease">0%</div>
+            <div class="hint">Promedio de meses con variación.</div>
+          </article>
+          <article class="dash-item">
+            <div class="label">Total abonado</div>
+            <div class="value" id="totalPaid">$0</div>
+            <div class="hint">Suma de los meses cargados.</div>
+          </article>
+        </section>
+
+        <section class="panel table-panel">
+          <div class="table-head">
+            <h2>Detalle mensual</h2>
+            <span class="badge" id="selectedBadge">Maternal 1 Y 2</span>
+          </div>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Mes</th>
+                  <th>Importe</th>
+                  <th>Aumento mes</th>
+                  <th>Acumulado</th>
+                  <th>Diferencia vs. marzo</th>
+                </tr>
+              </thead>
+              <tbody id="monthRows"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel chart-panel">
+          <div class="chart-title">
+            <h2>Evolución del importe</h2>
+            <span class="muted" id="chartHint">Valores precargados desde la planilla.</span>
+          </div>
+          <div class="bars" id="bars" aria-label="Gráfico de cuotas por mes"></div>
+        </section>
+      </section>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const months = ["Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+    const storageKey = "winter-garden-cuotas-2026-v2";
+    const baseData = {
+      "Maternal 1 Y 2": [287100, 315810, 331600, 348179, 348179, null, null, null, null, null],
+      "Jardín 3 y 4": [174600, 185900, 192395, 199115, 199115, null, null, null, null, null],
+      "Jardín 5": [201900, 214955, 227465, 235410, 235410, null, null, null, null, null],
+      "EP 1 y 2": [254300, 270753, 285212, 295172, 295172, null, null, null, null, null],
+      "EP 3 a 6": [256400, 273065, 287605, 297649, 297649, null, null, null, null, null],
+      "ES 1 a 3": [314100, 334489, 346189, 358295, 358295, null, null, null, null, null],
+      "ES 4 a 6": [347200, 369767, 382701, 396083, 396083, null, null, null, null, null],
+      "KINDER 4 y 5": [175000, 186440, 192965, 199718, 199718, null, null, null, null, null],
+      "Inglés Primaria": [187200, 199380, 206358, 213580, 213580, null, null, null, null, null],
+      "Inglés KEY/PRE/FIRST": [206100, 219440, 227120, 235069, 235069, null, null, null, null, null],
+      "Advance": [null, 229370, 237398, null, null, null, null, null, null, null]
+    };
+
+    let state = loadState();
+
+    const levelSelect = document.getElementById("levelSelect");
+    const quickMonth = document.getElementById("quickMonth");
+    const quickAmount = document.getElementById("quickAmount");
+    const monthRows = document.getElementById("monthRows");
+    const bars = document.getElementById("bars");
+    const toast = document.getElementById("toast");
+
+    function cloneBase() {
+      return JSON.parse(JSON.stringify(baseData));
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(storageKey);
+        if (!raw) return { selected: "Maternal 1 Y 2", data: cloneBase() };
+        const parsed = JSON.parse(raw);
+        return { selected: parsed.selected || "Maternal 1 Y 2", data: { ...cloneBase(), ...parsed.data } };
+      } catch {
+        return { selected: "Maternal 1 Y 2", data: cloneBase() };
+      }
+    }
+
+    function saveState(message = "Guardado") {
+      localStorage.setItem(storageKey, JSON.stringify(state));
+      showToast(message);
+    }
+
+    function money(value) {
+      if (value === null || value === undefined || Number.isNaN(value)) return "-";
+      return new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 }).format(value);
+    }
+
+    function pct(value) {
+      if (value === null || value === undefined || Number.isNaN(value)) return "-";
+      return new Intl.NumberFormat("es-AR", { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(value);
+    }
+
+    function cleanNumber(value) {
+      if (value === "" || value === null || value === undefined) return null;
+      const parsed = Number(value);
+      return Number.isFinite(parsed) ? parsed : null;
+    }
+
+    function getSeries() {
+      return state.data[state.selected] || [];
+    }
+
+    function loadedValues() {
+      return getSeries().filter(value => value !== null && value !== undefined && Number.isFinite(value));
+    }
+
+    function previousLoaded(series, index) {
+      for (let i = index - 1; i >= 0; i--) {
+        if (Number.isFinite(series[i])) return { value: series[i], index: i };
+      }
+      return null;
+    }
+
+    function firstLoaded(series) {
+      const index = series.findIndex(Number.isFinite);
+      return index >= 0 ? { value: series[index], index } : null;
+    }
+
+    function calcMonthly(series, index) {
+      const current = series[index];
+      const previous = previousLoaded(series, index);
+      if (!Number.isFinite(current) || !previous || previous.value === 0) return null;
+      return current / previous.value - 1;
+    }
+
+    function calcAccumulated(series, index) {
+      const current = series[index];
+      const first = firstLoaded(series);
+      if (!Number.isFinite(current) || !first || first.value === 0) return null;
+      return current / first.value - 1;
+    }
+
+    function pctClass(value) {
+      if (!Number.isFinite(value)) return "";
+      if (value >= .08) return "hot";
+      if (value >= .045) return "warn";
+      return "good";
+    }
+
+    function projection(series) {
+      const values = loadedValues();
+      if (!values.length) return null;
+      const changes = series.map((_, i) => calcMonthly(series, i)).filter(Number.isFinite);
+      const avg = changes.length ? changes.reduce((a, b) => a + b, 0) / changes.length : 0;
+      const missing = months.length - values.length;
+      return Math.round(values.at(-1) * Math.pow(1 + avg, Math.max(missing, 0)));
+    }
+
+    function renderSelectors() {
+      levelSelect.innerHTML = Object.keys(state.data).map(level => `<option value="${escapeHtml(level)}">${escapeHtml(level)}</option>`).join("");
+      levelSelect.value = state.selected;
+      quickMonth.innerHTML = months.map((month, index) => `<option value="${index}">${month}</option>`).join("");
+      const nextEmpty = getSeries().findIndex(value => !Number.isFinite(value));
+      quickMonth.value = String(nextEmpty >= 0 ? nextEmpty : months.length - 1);
+    }
+
+    function renderTable() {
+      const series = getSeries();
+      const first = firstLoaded(series);
+      monthRows.innerHTML = months.map((month, index) => {
+        const value = series[index];
+        const monthly = calcMonthly(series, index);
+        const accumulated = calcAccumulated(series, index);
+        const diff = Number.isFinite(value) && first ? value - first.value : null;
+        return `
+          <tr>
+            <td>${month}</td>
+            <td><input type="number" min="0" step="100" value="${Number.isFinite(value) ? value : ""}" data-month="${index}" aria-label="Importe ${month}"></td>
+            <td class="pct ${pctClass(monthly)}">${pct(monthly)}</td>
+            <td class="pct ${pctClass(accumulated)}">${pct(accumulated)}</td>
+            <td>${money(diff)}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderMetrics() {
+      const series = getSeries();
+      const values = loadedValues();
+      const first = firstLoaded(series);
+      const lastIndex = series.map(Number.isFinite).lastIndexOf(true);
+      const last = lastIndex >= 0 ? series[lastIndex] : null;
+      const annual = first && Number.isFinite(last) ? last / first.value - 1 : null;
+      const changes = series.map((_, i) => calcMonthly(series, i)).filter(Number.isFinite);
+      const avg = changes.length ? changes.reduce((a, b) => a + b, 0) / changes.length : null;
+      const lastChange = changes.length ? changes.at(-1) : null;
+      const total = values.reduce((a, b) => a + b, 0);
+      const prev = previousLoaded(series, lastIndex);
+
+      document.getElementById("selectedBadge").textContent = state.selected;
+      document.getElementById("annualIncrease").textContent = pct(annual);
+      document.getElementById("lastIncrease").textContent = pct(lastChange);
+      document.getElementById("avgIncrease").textContent = pct(avg);
+      document.getElementById("totalPaid").textContent = money(total);
+      document.getElementById("firstMetric").textContent = money(first?.value);
+      document.getElementById("lastMetric").textContent = money(last);
+      document.getElementById("loadedMetric").textContent = String(values.length);
+      document.getElementById("projectionMetric").textContent = money(projection(series));
+      document.getElementById("lastIncreaseHint").textContent = prev && lastIndex >= 0
+        ? `${months[prev.index]} a ${months[lastIndex]}`
+        : "Sin comparación todavía.";
+    }
+
+    function renderChart() {
+      const series = getSeries();
+      const values = loadedValues();
+      const max = Math.max(...values, 1);
+      bars.innerHTML = months.map((month, index) => {
+        const value = series[index];
+        const height = Number.isFinite(value) ? Math.max(4, (value / max) * 190) : 2;
+        const label = month.slice(0, 3);
+        return `
+          <div class="bar-wrap">
+            <div class="bar-value">${Number.isFinite(value) ? money(value).replace(/\s/g, "") : ""}</div>
+            <div class="bar" style="height: ${height}px; opacity: ${Number.isFinite(value) ? 1 : .16};"></div>
+            <div class="bar-label">${label}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function render() {
+      renderSelectors();
+      renderTable();
+      renderMetrics();
+      renderChart();
+    }
+
+    function exportCsv() {
+      const lines = [["Nivel", "Mes", "Importe", "Aumento mensual", "Aumento acumulado"]];
+      Object.entries(state.data).forEach(([level, series]) => {
+        months.forEach((month, index) => {
+          const value = series[index];
+          lines.push([
+            level,
+            month,
+            Number.isFinite(value) ? value : "",
+            calcMonthly(series, index) ?? "",
+            calcAccumulated(series, index) ?? ""
+          ]);
+        });
+      });
+      const csv = lines.map(row => row.map(cell => `"${String(cell).replaceAll('"', '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "winter-garden-aumentos-2026.csv";
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      window.clearTimeout(showToast.timer);
+      showToast.timer = window.setTimeout(() => toast.classList.remove("show"), 1800);
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      })[char]);
+    }
+
+    levelSelect.addEventListener("change", () => {
+      state.selected = levelSelect.value;
+      render();
+      saveState("Nivel seleccionado");
+    });
+
+    monthRows.addEventListener("input", event => {
+      const input = event.target.closest("input[data-month]");
+      if (!input) return;
+      const monthIndex = Number(input.dataset.month);
+      state.data[state.selected][monthIndex] = cleanNumber(input.value);
+      renderMetrics();
+      renderChart();
+    });
+
+    monthRows.addEventListener("change", () => saveState("Importe actualizado"));
+
+    document.getElementById("applyQuickBtn").addEventListener("click", () => {
+      const value = cleanNumber(quickAmount.value);
+      if (!Number.isFinite(value)) {
+        showToast("Ingresá un importe válido");
+        return;
+      }
+      state.data[state.selected][Number(quickMonth.value)] = value;
+      quickAmount.value = "";
+      render();
+      saveState("Importe aplicado");
+    });
+
+    document.getElementById("saveBtn").addEventListener("click", () => saveState("Cambios guardados"));
+    document.getElementById("exportBtn").addEventListener("click", exportCsv);
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      const ok = confirm("¿Restaurar los datos originales de la planilla?");
+      if (!ok) return;
+      state = { selected: state.selected, data: cloneBase() };
+      render();
+      saveState("Base restaurada");
+    });
+
+    render();
+  </script>
+</body>
+</html>
