@@ -7,3 +7,8 @@ services:
     restart: unless-stopped
     ports:
       - "8088:80"
+    volumes:
+      - winter-data:/data
+
+volumes:
+  winter-data:

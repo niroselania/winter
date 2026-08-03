@@ -1,6 +1,11 @@
-FROM nginx:1.27-alpine
+FROM python:3.13-alpine
 
-COPY nginx.conf /etc/nginx/conf.d/default.conf
-COPY index.html /usr/share/nginx/html/index.html
+WORKDIR /app
+COPY index.html server.py ./
 
+RUN mkdir -p /data
+
+VOLUME ["/data"]
 EXPOSE 80
+
+CMD ["python", "server.py"]

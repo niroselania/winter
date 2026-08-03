@@ -559,7 +559,7 @@
       "Advance": [null, 229370, 237398, null, null, null, null, null, null, null]
     };
 
-    let state = loadState();
+    let state = loadLocalState();
 
     const levelSelect = document.getElementById("levelSelect");
     const quickMonth = document.getElementById("quickMonth");
@@ -572,20 +572,58 @@
       return JSON.parse(JSON.stringify(baseData));
     }
 
-    function loadState() {
+    function normalizeState(candidate) {
+      return {
+        selected: candidate?.selected || "Maternal 1 Y 2",
+        data: { ...cloneBase(), ...(candidate?.data || {}) }
+      };
+    }
+
+    function loadLocalState() {
       try {
         const raw = localStorage.getItem(storageKey);
-        if (!raw) return { selected: "Maternal 1 Y 2", data: cloneBase() };
-        const parsed = JSON.parse(raw);
-        return { selected: parsed.selected || "Maternal 1 Y 2", data: { ...cloneBase(), ...parsed.data } };
+        if (!raw) return normalizeState();
+        return normalizeState(JSON.parse(raw));
       } catch {
-        return { selected: "Maternal 1 Y 2", data: cloneBase() };
+        return normalizeState();
       }
     }
 
-    function saveState(message = "Guardado") {
+    function saveLocalState() {
       localStorage.setItem(storageKey, JSON.stringify(state));
-      showToast(message);
+    }
+
+    async function saveState(message = "Guardado") {
+      saveLocalState();
+      try {
+        const response = await fetch("/api/state", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(state)
+        });
+        if (!response.ok) throw new Error("No se pudo guardar");
+        showToast(message);
+      } catch {
+        showToast("Guardado localmente; se sincronizará al reconectar");
+      }
+    }
+
+    async function loadRemoteState() {
+      try {
+        const response = await fetch("/api/state", { cache: "no-store" });
+        if (!response.ok) throw new Error("No se pudo cargar");
+        const remoteState = await response.json();
+        if (remoteState) {
+          state = normalizeState(remoteState);
+          saveLocalState();
+          render();
+          showToast("Datos sincronizados");
+        } else if (localStorage.getItem(storageKey)) {
+          await saveState("Datos locales sincronizados");
+        }
+      } catch {
+        showToast("Sin conexión al servidor: se muestran datos locales");
+      }
     }
 
     function money(value) {
@@ -815,6 +853,7 @@
     });
 
     render();
+    loadRemoteState();
   </script>
 </body>
 </html>
