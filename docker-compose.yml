@@ -7,6 +7,12 @@ services:
     restart: unless-stopped
     ports:
       - "8088:80"
+    environment:
+      TZ: America/Argentina/Buenos_Aires
+      # Token que te da @BotFather en Telegram (dejar vacío para no usar el bot)
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      # Tu id de chat (el bot te lo dice al mandarle /start). Varios: separados por coma
+      TELEGRAM_ALLOWED_CHAT_IDS: ${TELEGRAM_ALLOWED_CHAT_IDS:-}
     volumes:
       - winter-data:/data
 

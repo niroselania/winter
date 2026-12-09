@@ -2,10 +2,42 @@
 
 App para cargar cuotas mensuales de Winter Garden y calcular aumentos del año.
 
+## Bot de Telegram (versión 2.2)
+
+Reenviás al bot el mensaje del colegio y carga solo los precios en el año, mes y
+nivel que corresponden. El mes y el año los toma del renglón «CUOTAS DICIEMBRE
+2026» (o el mes que diga), y cada renglón «Nivel $importe» va a su nivel.
+
+### Configuración (una sola vez)
+
+1. En Telegram, hablale a **@BotFather**, mandá `/newbot`, elegí un nombre y
+   copiá el **token** que te da.
+2. En Portainer (o en un archivo `.env` junto al `docker-compose.yml`) cargá:
+   - `TELEGRAM_BOT_TOKEN` = el token.
+3. Desplegá el stack, abrí tu bot en Telegram y mandale `/start`: te responde con
+   tu **id de chat**.
+4. Cargá ese número en `TELEGRAM_ALLOWED_CHAT_IDS` (varios, separados por coma) y
+   volvé a desplegar. Por seguridad, el bot no carga nada de chats que no estén
+   en esa lista.
+
+No hace falta abrir puertos ni tener dominio: el bot consulta a Telegram desde
+el servidor.
+
+### Uso
+
+- Reenviá o pegá el mensaje del colegio. El bot responde qué niveles actualizó,
+  con el aumento contra el mes anterior, y cuáles ignoró porque no se siguen en
+  ese año (en 2027 sólo se siguen *Jardín 3 y 4* y *EP 1 y 2*).
+- `/estado` muestra las últimas cuotas del año actual; `/estado 2026` las de otro año.
+- `/deshacer` revierte el último mensaje cargado.
+- Enero y febrero se rechazan (la app registra de marzo a diciembre).
+- La app abierta en el navegador se actualiza sola cada 20 segundos. Si justo
+  estabas editando, tus cambios se combinan con los del bot sin pisarse.
+
 ## Separación por año (versión 2.1)
 
 - Selector de año en el encabezado: **2026** (datos de la planilla original) y
-  **2027** en blanco, de marzo a diciembre, con los mismos niveles.
+  **2027** en blanco, de marzo a diciembre, sólo con *Jardín 3 y 4* y *EP 1 y 2*.
 - El botón **+** crea el año siguiente en blanco cuando haga falta.
 - El aumento del primer mes de cada año se compara con el último importe del año
   anterior (por ejemplo, marzo 2027 vs. diciembre 2026). El acumulado se cuenta

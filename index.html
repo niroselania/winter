@@ -969,6 +969,8 @@
     const storageKey = "winter-garden-cuotas-2026-v2";
     const baseYear = "2026";
     const firstNewYear = "2027";
+    // Niveles que se siguen en cada año (los años nuevos heredan los del año anterior).
+    const yearLevels = { "2027": ["Jardín 3 y 4", "EP 1 y 2"] };
     const envKey = "winter-garden-entorno";
     const baseData = {
       "Maternal 1 Y 2": [287100, 315810, 331600, 348179, 348179, null, null, null, null, null],
@@ -1009,6 +1011,7 @@
 
     function baseForYear(year, years) {
       if (year === baseYear) return cloneBase();
+      if (yearLevels[year]) return blankYear(yearLevels[year]);
       const previous = years[String(Number(year) - 1)];
       return blankYear(Object.keys(previous || baseData));
     }
@@ -1028,6 +1031,12 @@
           while (arr.length < months.length) arr.push(null);
           merged[level] = arr.map(v => (Number.isFinite(v) ? v : null));
         });
+        if (yearLevels[y]) {
+          // Sólo los niveles definidos para ese año (se conserva cualquier otro que ya tenga importes).
+          Object.keys(merged).forEach(level => {
+            if (!yearLevels[y].includes(level) && merged[level].every(v => v === null)) delete merged[level];
+          });
+        }
         years[y] = merged;
       });
       const year = candidate?.year && years[String(candidate.year)] ? String(candidate.year) : baseYear;
@@ -1035,6 +1044,7 @@
       const selected = candidate?.selected && data[candidate.selected] ? candidate.selected : Object.keys(data)[0];
       const reference = Number(candidate?.reference);
       return {
+        rev: Number.isFinite(Number(candidate?.rev)) ? Number(candidate.rev) : 0,
         year,
         selected,
         reference: Number.isFinite(reference) && reference > 0 ? reference : 30,
@@ -1045,7 +1055,7 @@
 
     function toPayload() {
       // "data" se mantiene (con 2026) para que el servidor y versiones anteriores sigan funcionando.
-      return { year: state.year, selected: state.selected, reference: state.reference, years: state.years, data: state.years[baseYear] };
+      return { rev: state.rev, year: state.year, selected: state.selected, reference: state.reference, years: state.years, data: state.years[baseYear] };
     }
 
     function loadLocalState() {
@@ -1071,15 +1081,58 @@
       return new Intl.DateTimeFormat("es-AR", { hour: "2-digit", minute: "2-digit" }).format(new Date());
     }
 
+    let lastSynced = null;
+
+    function snapshot() {
+      return JSON.parse(JSON.stringify(state.years));
+    }
+
+    function hasPendingChanges() {
+      return lastSynced !== null && JSON.stringify(state.years) !== JSON.stringify(lastSynced);
+    }
+
+    // Combina lo que cambió en este equipo con lo que llegó al servidor (por ejemplo, desde Telegram).
+    function mergeLocalChanges(remoteYears, localYears, baseYears) {
+      Object.entries(localYears).forEach(([year, levels]) => {
+        Object.entries(levels).forEach(([level, series]) => {
+          series.forEach((value, i) => {
+            const before = baseYears?.[year]?.[level]?.[i] ?? null;
+            if (value === before) return;
+            remoteYears[year] = remoteYears[year] || {};
+            remoteYears[year][level] = remoteYears[year][level] || Array(months.length).fill(null);
+            remoteYears[year][level][i] = value;
+          });
+        });
+      });
+    }
+
+    function putState() {
+      return fetch("/api/state", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(toPayload())
+      });
+    }
+
     async function saveState(message = "Guardado") {
       saveLocalState();
       try {
-        const response = await fetch("/api/state", {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(toPayload())
-        });
+        let response = await putState();
+        if (response.status === 409) {
+          const remote = await response.json();
+          const merged = normalizeState({ ...remote, year: state.year, selected: state.selected, reference: state.reference });
+          mergeLocalChanges(merged.years, state.years, lastSynced);
+          merged.data = merged.years[merged.year];
+          state = merged;
+          render();
+          response = await putState();
+          message = "Guardado y combinado con los precios nuevos";
+        }
         if (!response.ok) throw new Error("No se pudo guardar");
+        const body = await response.json().catch(() => ({}));
+        if (Number.isFinite(body?.rev)) state.rev = body.rev;
+        lastSynced = snapshot();
+        saveLocalState();
         setSync(true, `Último guardado ${timeNow()}`);
         showToast(message);
       } catch {
@@ -1095,6 +1148,7 @@
         const remoteState = await response.json();
         if (remoteState) {
           state = normalizeState(remoteState);
+          lastSynced = snapshot();
           saveLocalState();
           render();
           setSync(true, `Actualizado ${timeNow()}`);
@@ -1668,6 +1722,27 @@
 
     try { setEnv(localStorage.getItem(envKey) || "living"); } catch { setEnv("living"); }
     render();
+    // Revisa cada 20 s si llegaron precios nuevos (por ejemplo, desde el bot de Telegram).
+    async function pollRemote() {
+      if (document.hidden) return;
+      if (document.activeElement && document.activeElement.matches("input, select")) return;
+      try {
+        const response = await fetch("/api/state", { cache: "no-store" });
+        if (!response.ok) return;
+        const remote = await response.json();
+        if (!remote || Number(remote.rev || 0) === state.rev) return;
+        if (hasPendingChanges()) { await saveState("Cambios sincronizados"); return; }
+        state = normalizeState({ ...remote, year: state.year, selected: state.selected });
+        lastSynced = snapshot();
+        saveLocalState();
+        render();
+        setSync(true, `Actualizado ${timeNow()}`);
+        showToast("Llegaron precios nuevos: datos actualizados");
+      } catch {}
+    }
+
+    window.setInterval(pollRemote, 20000);
+    document.addEventListener("visibilitychange", pollRemote);
     loadRemoteState();
   </script>
 </body>
