@@ -2,6 +2,19 @@
 
 App para cargar cuotas mensuales de Winter Garden y calcular aumentos del año.
 
+## Separación por año (versión 2.1)
+
+- Selector de año en el encabezado: **2026** (datos de la planilla original) y
+  **2027** en blanco, de marzo a diciembre, con los mismos niveles.
+- El botón **+** crea el año siguiente en blanco cuando haga falta.
+- El aumento del primer mes de cada año se compara con el último importe del año
+  anterior (por ejemplo, marzo 2027 vs. diciembre 2026). El acumulado se cuenta
+  dentro de cada año.
+- "Restaurar base" afecta sólo al año que estás viendo (2026 vuelve a la planilla
+  original; los demás quedan en blanco).
+- El CSV exporta todos los años con una columna "Año".
+- Los datos guardados antes de este cambio se toman como 2026 automáticamente.
+
 ## Novedades de la versión 2 (estilo espacial)
 
 - Interfaz de vidrio esmerilado con tres paneles flotantes en perspectiva

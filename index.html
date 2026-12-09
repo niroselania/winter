@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#2a2420">
-  <title>Winter Garden | Cuotas 2026</title>
+  <title>Winter Garden | Cuotas por año</title>
   <style>
     :root {
       color-scheme: dark;
@@ -350,6 +350,10 @@
 
     .main-head p { margin: 6px 0 0; color: var(--text-3); font-size: 13px; }
 
+    .year-bar { display: flex; align-items: center; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    .year-bar .seg button { padding: 6px 16px; font-size: 13px; }
+    .year-bar .seg button.on { background: var(--blue); color: #fff; box-shadow: 0 6px 18px rgba(61,92,255,.45); }
+    .year-bar .pill { min-height: 32px; padding: 0 12px; }
     .head-kpis { display: flex; gap: 26px; text-align: end; }
     .head-kpis span { display: block; font-size: 11px; color: var(--text-3); }
     .head-kpis strong { font-size: 22px; letter-spacing: -.01em; }
@@ -719,7 +723,7 @@
           <div class="avatar">WG</div>
           <div>
             <strong>Winter Garden</strong>
-            <small>Cuotas escolares 2026</small>
+            <small id="yearSub">Cuotas escolares 2026</small>
           </div>
         </div>
         <button class="nav-btn active" data-view="resumen" type="button">
@@ -758,10 +762,17 @@
           <div>
             <h1 id="greeting">Hola</h1>
             <p id="todayLine"></p>
+            <div class="year-bar">
+              <div class="seg" id="yearSeg" role="tablist" aria-label="Año"></div>
+              <button class="pill" id="addYearBtn" type="button" title="Agregar el año siguiente en blanco">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                <span id="addYearLabel">Año</span>
+              </button>
+            </div>
           </div>
           <div class="head-kpis">
             <div><span>Total abonado</span><strong id="totalPaid">$0</strong></div>
-            <div><span>Proyección diciembre</span><strong id="projectionMetric">$0</strong></div>
+            <div><span id="projLabel">Proyección diciembre</span><strong id="projectionMetric">$0</strong></div>
           </div>
         </header>
 
@@ -847,6 +858,7 @@
                 <tbody id="monthRows"></tbody>
               </table>
             </div>
+            <div class="sub" id="carryNote" style="margin-top:10px"></div>
           </article>
         </section>
 
@@ -955,6 +967,8 @@
   <script>
     const months = ["Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
     const storageKey = "winter-garden-cuotas-2026-v2";
+    const baseYear = "2026";
+    const firstNewYear = "2027";
     const envKey = "winter-garden-entorno";
     const baseData = {
       "Maternal 1 Y 2": [287100, 315810, 331600, 348179, 348179, null, null, null, null, null],
@@ -987,15 +1001,51 @@
       return JSON.parse(JSON.stringify(baseData));
     }
 
+    function blankYear(levels) {
+      const year = {};
+      levels.forEach(level => { year[level] = Array(months.length).fill(null); });
+      return year;
+    }
+
+    function baseForYear(year, years) {
+      if (year === baseYear) return cloneBase();
+      const previous = years[String(Number(year) - 1)];
+      return blankYear(Object.keys(previous || baseData));
+    }
+
     function normalizeState(candidate) {
-      const data = { ...cloneBase(), ...(candidate?.data || {}) };
+      const source = candidate?.years && typeof candidate.years === "object" ? { ...candidate.years } : {};
+      // Compatibilidad: los datos guardados antes de separar por año son de 2026.
+      if (!source[baseYear] && candidate?.data && typeof candidate.data === "object") source[baseYear] = candidate.data;
+      const keys = new Set([baseYear, firstNewYear, ...Object.keys(source).filter(k => /^\d{4}$/.test(k))]);
+      const years = {};
+      [...keys].sort().forEach(y => {
+        const stored = source[y] && typeof source[y] === "object" ? source[y] : {};
+        const base = baseForYear(y, years);
+        const merged = { ...base, ...stored };
+        Object.keys(merged).forEach(level => {
+          const arr = Array.isArray(merged[level]) ? merged[level].slice(0, months.length) : [];
+          while (arr.length < months.length) arr.push(null);
+          merged[level] = arr.map(v => (Number.isFinite(v) ? v : null));
+        });
+        years[y] = merged;
+      });
+      const year = candidate?.year && years[String(candidate.year)] ? String(candidate.year) : baseYear;
+      const data = years[year];
       const selected = candidate?.selected && data[candidate.selected] ? candidate.selected : Object.keys(data)[0];
       const reference = Number(candidate?.reference);
       return {
+        year,
         selected,
         reference: Number.isFinite(reference) && reference > 0 ? reference : 30,
+        years,
         data
       };
+    }
+
+    function toPayload() {
+      // "data" se mantiene (con 2026) para que el servidor y versiones anteriores sigan funcionando.
+      return { year: state.year, selected: state.selected, reference: state.reference, years: state.years, data: state.years[baseYear] };
     }
 
     function loadLocalState() {
@@ -1008,7 +1058,7 @@
     }
 
     function saveLocalState() {
-      try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch {}
+      try { localStorage.setItem(storageKey, JSON.stringify(toPayload())); } catch {}
     }
 
     function setSync(online, text) {
@@ -1027,7 +1077,7 @@
         const response = await fetch("/api/state", {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(state)
+          body: JSON.stringify(toPayload())
         });
         if (!response.ok) throw new Error("No se pudo guardar");
         setSync(true, `Último guardado ${timeNow()}`);
@@ -1108,11 +1158,26 @@
       return index >= 0 ? { value: series[index], index } : null;
     }
 
+    function carryFor(series) {
+      const level = Object.keys(state.data).find(l => state.data[l] === series);
+      const prevYearKey = String(Number(state.year) - 1);
+      const prevYear = state.years?.[prevYearKey];
+      if (!level || !prevYear || !prevYear[level]) return null;
+      const last = lastLoaded(prevYear[level]);
+      return last ? { ...last, year: prevYearKey } : null;
+    }
+
     function calcMonthly(series, index) {
       const current = series[index];
-      const previous = previousLoaded(series, index);
-      if (!Number.isFinite(current) || !previous || previous.value === 0) return null;
+      if (!Number.isFinite(current)) return null;
+      // Si es el primer mes cargado del año, se compara con el último importe del año anterior.
+      const previous = previousLoaded(series, index) || carryFor(series);
+      if (!previous || previous.value === 0) return null;
       return current / previous.value - 1;
+    }
+
+    function prevLabel(prev) {
+      return prev.year ? `${months[prev.index].toLowerCase()} ${prev.year}` : months[prev.index];
     }
 
     function calcAccumulated(series, index) {
@@ -1167,7 +1232,7 @@
       const date = new Intl.DateTimeFormat("es-AR", { weekday: "long", day: "numeric", month: "long" }).format(now);
       const pending = Object.values(state.data).reduce((a, s) => a + s.filter(v => !Number.isFinite(v)).length, 0);
       const levels = Object.keys(state.data).length;
-      $("todayLine").textContent = `${date.charAt(0).toUpperCase() + date.slice(1)} · ${levels} niveles · ${pending} meses por cargar`;
+      $("todayLine").textContent = `${date.charAt(0).toUpperCase() + date.slice(1)} · Año ${state.year} · ${levels} niveles · ${pending} meses por cargar`;
       const pendingSelected = getSeries().filter(v => !Number.isFinite(v)).length;
       $("pendingCount").textContent = pendingSelected;
       $("pendingCount").style.display = pendingSelected ? "" : "none";
@@ -1199,15 +1264,19 @@
       const series = getSeries();
       const s = stats(series);
       const lastIdx = s.last?.index ?? -1;
-      const prev = previousLoaded(series, lastIdx);
-      const hint = prev && lastIdx >= 0 ? `Último aumento ${pct(s.lastChange?.v)} · ${months[prev.index]} a ${months[lastIdx]}` : "Sin comparación todavía.";
+      const prev = lastIdx >= 0 ? (previousLoaded(series, lastIdx) || carryFor(series)) : null;
+      const hint = prev && lastIdx >= 0 ? `Último aumento ${pct(s.lastChange?.v)} · ${prevLabel(prev)} a ${months[lastIdx].toLowerCase()} ${state.year}` : `Todavía no hay importes cargados en ${state.year}.`;
 
       $("selectedName").textContent = state.selected;
       $("selectedBadge").textContent = state.selected;
       $("annualIncrease").textContent = pct(s.annual);
       $("lastIncrease").textContent = pct(s.lastChange?.v);
       $("lastIncreaseHint").textContent = hint;
-      $("lastIncreaseHint2").textContent = prev && lastIdx >= 0 ? `${months[prev.index]} a ${months[lastIdx]}` : "Sin comparación";
+      $("lastIncreaseHint2").textContent = prev && lastIdx >= 0 ? `${prevLabel(prev)} a ${months[lastIdx].toLowerCase()}` : "Sin comparación";
+      $("projLabel").textContent = `Proyección dic. ${state.year}`;
+      $("yearSub").textContent = `Cuotas escolares ${state.year}`;
+      const carry = carryFor(series);
+      $("carryNote").textContent = carry ? `El aumento del primer mes de ${state.year} se calcula contra ${prevLabel(carry)} (${money(carry.value)}).` : "";
       $("avgIncrease").textContent = pct(s.avg);
       $("totalPaid").textContent = money(s.total);
       $("lastMetric").textContent = money(s.last?.value);
@@ -1357,7 +1426,7 @@
       $("gaugeNote").textContent = !Number.isFinite(s.annual) ? "Cargá al menos dos meses para comparar"
         : room >= 0 ? `${Math.round(share * 100)}% de la referencia · margen ${pct(room)}`
         : `Supera la referencia por ${pct(-room)}`;
-      $("legend").innerHTML = s.changes.length ? s.changes.map(c => `<div><i style="background:${segColors[c.i % segColors.length]}"></i><span>${months[c.i]}</span><b>${(c.v >= 0 ? "+" : "") + pct(c.v)}</b></div>`).join("")
+      $("legend").innerHTML = s.changes.length ? s.changes.map(c => `<div><i style="background:${segColors[c.i % segColors.length]}"></i><span>${months[c.i]}${!previousLoaded(series, c.i) ? ` <small style="color:var(--text-3)">vs. ${String(Number(state.year) - 1)}</small>` : ""}</span><b>${(c.v >= 0 ? "+" : "") + pct(c.v)}</b></div>`).join("")
         : `<div><i></i><span>Sin variaciones todavía</span><b></b></div>`;
     }
 
@@ -1381,7 +1450,23 @@
       $("moreAlerts").textContent = showAllAlerts ? "Ver menos ‹" : `Ver todos (${items.length}) ›`;
     }
 
+    function renderYears() {
+      const keys = Object.keys(state.years).sort();
+      $("yearSeg").innerHTML = keys.map(y => `<button type="button" role="tab" data-year="${y}" aria-selected="${y === state.year}" class="${y === state.year ? "on" : ""}">${y}</button>`).join("");
+      $("addYearLabel").textContent = String(Number(keys.at(-1)) + 1);
+    }
+
+    function setYear(year) {
+      if (!state.years[year] || year === state.year) return;
+      state.year = year;
+      state.data = state.years[year];
+      if (!state.data[state.selected]) state.selected = Object.keys(state.data)[0];
+      render();
+      saveState(`Año ${year}`);
+    }
+
     function render() {
+      renderYears();
       renderHeader();
       renderTiles();
       renderSelectors();
@@ -1418,19 +1503,26 @@
     function exportCsv() {
       const sep = ";";
       const num = v => Number.isFinite(v) ? String(Math.round(v * 10000) / 10000).replace(".", ",") : "";
-      const lines = [["Nivel", "Mes", "Importe", "Aumento mensual", "Aumento acumulado"]];
-      Object.entries(state.data).forEach(([level, series]) => {
-        months.forEach((month, index) => {
-          const value = series[index];
-          lines.push([level, month, Number.isFinite(value) ? value : "", num(calcMonthly(series, index)), num(calcAccumulated(series, index))]);
+      const lines = [["Año", "Nivel", "Mes", "Importe", "Aumento mensual", "Aumento acumulado"]];
+      const current = state.year;
+      Object.keys(state.years).sort().forEach(year => {
+        state.year = year;
+        state.data = state.years[year];
+        Object.entries(state.data).forEach(([level, series]) => {
+          months.forEach((month, index) => {
+            const value = series[index];
+            lines.push([year, level, month, Number.isFinite(value) ? value : "", num(calcMonthly(series, index)), num(calcAccumulated(series, index))]);
+          });
         });
       });
+      state.year = current;
+      state.data = state.years[current];
       const csv = "\ufeff" + lines.map(row => row.map(cell => `"${String(cell).replaceAll('"', '""')}"`).join(sep)).join("\r\n");
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = "winter-garden-aumentos-2026.csv";
+      link.download = "winter-garden-aumentos.csv";
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -1542,10 +1634,22 @@
     $("saveBtn").addEventListener("click", () => saveState("Cambios guardados"));
     $("exportBtn").addEventListener("click", exportCsv);
     $("resetBtn").addEventListener("click", () => {
-      if (!confirm("¿Restaurar los datos originales de la planilla?")) return;
-      state = { selected: state.selected, reference: state.reference, data: cloneBase() };
+      const msg = state.year === baseYear ? `¿Restaurar los datos originales de la planilla de ${baseYear}?` : `¿Dejar en blanco todos los importes de ${state.year}?`;
+      if (!confirm(msg)) return;
+      state.years[state.year] = state.year === baseYear ? cloneBase() : blankYear(Object.keys(state.data));
+      state.data = state.years[state.year];
       render();
       saveState("Base restaurada");
+    });
+    $("yearSeg").addEventListener("click", event => {
+      const b = event.target.closest("[data-year]");
+      if (b) setYear(b.dataset.year);
+    });
+    $("addYearBtn").addEventListener("click", () => {
+      const next = String(Number(Object.keys(state.years).sort().at(-1)) + 1);
+      if (!confirm(`¿Crear ${next} en blanco (marzo a diciembre) con los mismos niveles?`)) return;
+      state.years[next] = baseForYear(next, state.years);
+      setYear(next);
     });
     $("moreAlerts").addEventListener("click", () => { showAllAlerts = !showAllAlerts; renderAlerts(); });
 
