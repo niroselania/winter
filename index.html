@@ -2,549 +2,960 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Winter Garden | Aumentos escolares</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#2a2420">
+  <title>Winter Garden | Cuotas 2026</title>
   <style>
     :root {
-      color-scheme: light;
-      --ink: #172026;
-      --muted: #66707a;
-      --line: #d9e1e5;
-      --paper: #fbfcfa;
-      --panel: #ffffff;
-      --sage: #587469;
-      --sage-dark: #315448;
-      --coral: #d96b52;
-      --gold: #d79a34;
-      --sky: #3d78a7;
-      --soft: #edf4ef;
-      --shadow: 0 18px 55px rgba(34, 53, 61, .12);
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color-scheme: dark;
+      --text: #f6f3ef;
+      --text-2: rgba(246, 243, 239, .68);
+      --text-3: rgba(246, 243, 239, .44);
+      --glass: rgba(52, 46, 42, .52);
+      --glass-strong: rgba(60, 54, 50, .66);
+      --glass-soft: rgba(255, 255, 255, .07);
+      --glass-hover: rgba(255, 255, 255, .12);
+      --edge: rgba(255, 255, 255, .14);
+      --edge-soft: rgba(255, 255, 255, .07);
+      --blue: #3d5cff;
+      --blue-2: #6c84ff;
+      --green: #34c36b;
+      --green-dark: #1f6e3f;
+      --amber: #f2b14c;
+      --coral: #ff6b5e;
+      --pink: #e0567f;
+      --teal: #33b8b0;
+      --violet: #8d6cf0;
+      --radius: 28px;
+      --radius-sm: 16px;
+      --blur: blur(38px) saturate(165%);
+      --ease: cubic-bezier(.2, .8, .2, 1);
+      /* Entorno por defecto: living cálido */
+      --env-a: #8a6a4c;
+      --env-b: #3c2d22;
+      --env-c: #c9b393;
+      --env-d: #556b3f;
+      --env-e: #1c1612;
+      font-family: "SF Pro Display", "SF Pro Text", Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body[data-env="jardin"] {
+      --env-a: #4f6e46;
+      --env-b: #1f3022;
+      --env-c: #b9d0a2;
+      --env-d: #7c9a52;
+      --env-e: #0f1a12;
+    }
+
+    body[data-env="noche"] {
+      --env-a: #2c3b66;
+      --env-b: #121a31;
+      --env-c: #6f7fb8;
+      --env-d: #5a3f7a;
+      --env-e: #070a14;
+    }
+
+    body[data-env="nieve"] {
+      --env-a: #8ea3b5;
+      --env-b: #3b4a59;
+      --env-c: #e3ecf3;
+      --env-d: #9db3c4;
+      --env-e: #1a232c;
     }
 
     * { box-sizing: border-box; }
 
+    html, body { min-height: 100%; }
+
     body {
       margin: 0;
       min-height: 100vh;
-      background: linear-gradient(180deg, #f6f8f3 0%, #eef5f6 52%, #f8f5ee 100%);
-      color: var(--ink);
+      color: var(--text);
+      background: var(--env-e);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
     }
 
-    button, input, select {
-      font: inherit;
+    button, input, select { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+
+    /* ---------- Entorno espacial ---------- */
+    .environment {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      background: linear-gradient(180deg, var(--env-a) 0%, var(--env-b) 58%, var(--env-e) 100%);
+      background:
+        radial-gradient(120% 70% at 50% 8%, color-mix(in srgb, var(--env-c) 70%, transparent) 0%, transparent 55%),
+        radial-gradient(80% 60% at 8% 70%, color-mix(in srgb, var(--env-d) 80%, transparent) 0%, transparent 60%),
+        radial-gradient(70% 60% at 95% 65%, color-mix(in srgb, var(--env-a) 85%, transparent) 0%, transparent 62%),
+        linear-gradient(180deg, var(--env-a) 0%, var(--env-b) 58%, var(--env-e) 100%);
+      transition: background .8s var(--ease);
     }
 
-    .app-shell {
-      width: min(1180px, calc(100% - 32px));
-      margin: 0 auto;
-      padding: 28px 0 34px;
+    .environment::before,
+    .environment::after,
+    .environment span {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(70px);
+      opacity: .65;
+      animation: drift 22s ease-in-out infinite alternate;
     }
 
-    header {
+    /* Ventana luminosa al fondo */
+    .environment::before {
+      width: 46vw;
+      height: 34vh;
+      left: 27vw;
+      top: 2vh;
+      border-radius: 40px;
+      background: color-mix(in srgb, var(--env-c) 85%, white 15%);
+      filter: blur(60px);
+      opacity: .55;
+    }
+
+    /* Piso / mesa */
+    .environment::after {
+      width: 140vw;
+      height: 50vh;
+      left: -20vw;
+      bottom: -26vh;
+      background: color-mix(in srgb, var(--env-b) 70%, black 30%);
+      opacity: .9;
+      animation: none;
+    }
+
+    .environment .plant {
+      width: 24vw;
+      height: 60vh;
+      left: -6vw;
+      top: 28vh;
+      background: color-mix(in srgb, var(--env-d) 90%, black 10%);
+      animation-duration: 26s;
+    }
+
+    .environment .lamp {
+      width: 18vw;
+      height: 18vw;
+      right: 4vw;
+      top: 14vh;
+      background: color-mix(in srgb, var(--amber) 60%, var(--env-c) 40%);
+      opacity: .4;
+      animation-duration: 18s;
+    }
+
+    .environment .sofa {
+      width: 40vw;
+      height: 22vh;
+      right: -6vw;
+      bottom: 6vh;
+      border-radius: 80px;
+      background: color-mix(in srgb, var(--env-a) 70%, black 30%);
+      opacity: .7;
+      animation-duration: 30s;
+    }
+
+    .environment .grain {
+      inset: 0;
+      width: auto;
+      height: auto;
+      border-radius: 0;
+      filter: none;
+      opacity: .08;
+      animation: none;
+      background-image: radial-gradient(rgba(255,255,255,.6) 1px, transparent 1px);
+      background-size: 3px 3px;
+      mix-blend-mode: overlay;
+    }
+
+    @keyframes drift {
+      from { transform: translate3d(0, 0, 0) scale(1); }
+      to { transform: translate3d(2vw, -2vh, 0) scale(1.08); }
+    }
+
+    /* ---------- Escenario con perspectiva ---------- */
+    .stage {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      padding: clamp(14px, 2.4vw, 34px);
+      perspective: 2200px;
       display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 18px;
-      align-items: end;
-      margin-bottom: 18px;
+      place-items: start center;
     }
 
-    .brand {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .eyebrow {
-      color: var(--sage-dark);
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 0;
-      text-transform: uppercase;
-    }
-
-    h1 {
-      margin: 0;
-      font-size: clamp(30px, 5vw, 56px);
-      line-height: 1;
-      letter-spacing: 0;
-    }
-
-    .subtitle {
-      margin: 0;
-      color: var(--muted);
-      max-width: 720px;
-      line-height: 1.5;
-    }
-
-    .actions {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-    }
-
-    .btn {
-      border: 1px solid var(--line);
-      background: var(--panel);
-      color: var(--ink);
-      min-height: 42px;
-      padding: 0 14px;
-      border-radius: 8px;
-      cursor: pointer;
-      box-shadow: 0 8px 24px rgba(49, 84, 72, .08);
-      transition: transform .16s ease, border-color .16s ease, background .16s ease;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      white-space: nowrap;
-    }
-
-    .btn:hover {
-      transform: translateY(-1px);
-      border-color: #abc0b8;
-    }
-
-    .btn.primary {
-      background: var(--sage-dark);
-      color: white;
-      border-color: var(--sage-dark);
-    }
-
-    .layout {
+    .scene {
+      width: min(1560px, 100%);
       display: grid;
-      grid-template-columns: 330px minmax(0, 1fr);
+      grid-template-columns: 236px minmax(0, 1fr) 318px;
       gap: 18px;
       align-items: start;
+      transform-style: preserve-3d;
+      transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+      transition: transform .5s var(--ease);
     }
 
-    .panel {
-      background: rgba(255, 255, 255, .88);
-      border: 1px solid rgba(191, 207, 210, .74);
-      border-radius: 8px;
-      box-shadow: var(--shadow);
+    .glass {
+      position: relative;
+      background: var(--glass);
+      -webkit-backdrop-filter: var(--blur);
+      backdrop-filter: var(--blur);
+      border: 1px solid var(--edge);
+      border-radius: var(--radius);
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.16),
+        inset 0 -1px 0 rgba(0,0,0,.18),
+        0 30px 80px rgba(0,0,0,.35);
     }
 
-    .control-panel {
-      padding: 18px;
+    .glass::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: linear-gradient(160deg, rgba(255,255,255,.10) 0%, rgba(255,255,255,0) 38%);
+    }
+
+    .side-left,
+    .side-right {
       position: sticky;
-      top: 18px;
+      top: clamp(14px, 2.4vw, 34px);
+      max-height: calc(100vh - 2 * clamp(14px, 2.4vw, 34px));
+      overflow: auto;
+      scrollbar-width: none;
     }
 
-    label {
-      display: block;
-      font-size: 13px;
-      font-weight: 800;
-      margin-bottom: 8px;
-      color: #304149;
+    .side-left { transform: rotateY(9deg) translateZ(-10px); transform-origin: right center; }
+    .side-right { transform: rotateY(-9deg) translateZ(-10px); transform-origin: left center; }
+
+    /* ---------- Barra lateral ---------- */
+    .side-left {
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-height: min(760px, calc(100vh - 68px));
     }
 
-    select, input[type="number"] {
-      width: 100%;
-      min-height: 44px;
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 0 12px;
-      background: white;
-      color: var(--ink);
-      outline: none;
-    }
-
-    select:focus, input:focus {
-      border-color: var(--sage);
-      box-shadow: 0 0 0 3px rgba(88, 116, 105, .16);
-    }
-
-    .field {
-      margin-bottom: 16px;
-    }
-
-    .mini-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
+    .account {
+      display: flex;
+      align-items: center;
       gap: 10px;
-      margin-top: 16px;
+      padding: 6px 8px 14px;
     }
 
-    .metric {
-      background: var(--soft);
-      border: 1px solid #d9e7de;
-      border-radius: 8px;
-      padding: 12px;
-      min-height: 94px;
+    .avatar {
+      width: 38px;
+      height: 38px;
+      flex: none;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      font-weight: 800;
+      font-size: 13px;
+      background: linear-gradient(140deg, #d86a6a, #8c3d52);
+      box-shadow: 0 0 0 2px rgba(255,255,255,.18);
     }
 
-    .metric span {
-      color: var(--muted);
-      display: block;
-      font-size: 12px;
-      line-height: 1.25;
+    .account strong { display: block; font-size: 14px; }
+    .account small { color: var(--text-3); font-size: 11px; }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: var(--text-2);
+      padding: 10px 12px;
+      border-radius: 14px;
+      text-align: start;
+      font-size: 14px;
+      font-weight: 600;
+      transition: background .2s var(--ease), color .2s var(--ease);
     }
 
-    .metric strong {
-      display: block;
+    .nav-btn svg { width: 18px; height: 18px; flex: none; }
+    .nav-btn:hover { background: var(--glass-soft); color: var(--text); }
+    .nav-btn.active { background: var(--glass-hover); color: var(--text); box-shadow: inset 0 1px 0 rgba(255,255,255,.12); }
+
+    .nav-btn .count {
+      margin-inline-start: auto;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 10px;
+      background: var(--coral);
+      color: white;
+      font-size: 11px;
+      display: grid;
+      place-items: center;
+    }
+
+    .nav-sep { height: 1px; background: var(--edge-soft); margin: 8px 6px; }
+    .nav-spacer { flex: 1; }
+
+    .sync-card {
       margin-top: 8px;
-      font-size: 24px;
+      padding: 12px;
+      border-radius: 16px;
+      background: var(--glass-soft);
+      border: 1px solid var(--edge-soft);
+      font-size: 12px;
+    }
+
+    .sync-card .dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      margin-inline-end: 6px;
+      box-shadow: 0 0 10px var(--green);
+    }
+
+    .sync-card.offline .dot { background: var(--amber); box-shadow: 0 0 10px var(--amber); }
+    .sync-card strong { display: block; margin: 6px 0 2px; font-size: 13px; }
+    .sync-card small { color: var(--text-3); }
+
+    /* ---------- Panel principal ---------- */
+    .main {
+      padding: 26px 26px 18px;
+      min-height: min(760px, calc(100vh - 68px));
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .main-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .main-head h1 {
+      margin: 0;
+      font-size: clamp(24px, 2.4vw, 32px);
+      letter-spacing: -.02em;
       line-height: 1.1;
     }
 
-    .main {
-      display: grid;
-      gap: 18px;
-    }
+    .main-head p { margin: 6px 0 0; color: var(--text-3); font-size: 13px; }
 
-    .dashboard {
-      padding: 18px;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 12px;
-    }
+    .head-kpis { display: flex; gap: 26px; text-align: end; }
+    .head-kpis span { display: block; font-size: 11px; color: var(--text-3); }
+    .head-kpis strong { font-size: 22px; letter-spacing: -.01em; }
 
-    .dash-item {
-      border-radius: 8px;
-      padding: 14px;
-      background: #f8faf8;
-      border: 1px solid #dde6df;
-      min-height: 112px;
-    }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
-    .dash-item .label {
-      color: var(--muted);
-      font-size: 12px;
-      font-weight: 800;
-      text-transform: uppercase;
-    }
-
-    .dash-item .value {
-      font-size: clamp(24px, 3.2vw, 36px);
-      line-height: 1.05;
-      font-weight: 850;
-      margin-top: 10px;
-      word-break: break-word;
-    }
-
-    .dash-item .hint {
-      color: var(--muted);
-      font-size: 12px;
-      margin-top: 8px;
-      line-height: 1.35;
-    }
-
-    .table-panel {
-      overflow: hidden;
-    }
-
-    .table-head {
-      display: flex;
-      justify-content: space-between;
+    .pill {
+      border: 1px solid var(--edge-soft);
+      background: var(--glass-soft);
+      border-radius: 999px;
+      min-height: 36px;
+      padding: 0 14px;
+      display: inline-flex;
       align-items: center;
-      gap: 12px;
-      padding: 16px 18px;
-      border-bottom: 1px solid var(--line);
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      transition: background .2s var(--ease), transform .2s var(--ease);
     }
 
-    .table-head h2 {
-      margin: 0;
-      font-size: 18px;
-    }
+    .pill svg { width: 15px; height: 15px; }
+    .pill:hover { background: var(--glass-hover); transform: translateY(-1px); }
+    .pill.primary { background: var(--blue); border-color: transparent; box-shadow: 0 8px 26px rgba(61,92,255,.45); }
+    .pill.primary:hover { background: var(--blue-2); }
 
-    .badge {
-      color: var(--sage-dark);
-      background: var(--soft);
-      border: 1px solid #d3e4d8;
-      padding: 7px 10px;
-      border-radius: 8px;
-      font-weight: 800;
-      font-size: 12px;
-      white-space: nowrap;
-    }
-
-    .scroll {
-      overflow-x: auto;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      min-width: 720px;
-    }
-
-    th, td {
-      border-bottom: 1px solid #e7ecef;
-      padding: 10px 12px;
-      text-align: right;
-      vertical-align: middle;
-    }
-
-    th {
-      background: #f4f7f4;
-      color: #4d5c64;
-      font-size: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0;
-    }
-
-    th:first-child, td:first-child {
-      text-align: left;
-      width: 150px;
-      font-weight: 800;
-    }
-
-    td input {
-      text-align: right;
-      height: 38px;
-      min-height: 38px;
-      padding: 0 10px;
-    }
-
-    .pct {
-      font-weight: 850;
-    }
-
-    .pct.good { color: var(--sage-dark); }
-    .pct.warn { color: var(--gold); }
-    .pct.hot { color: var(--coral); }
-    .muted { color: var(--muted); }
-
-    .chart-panel {
-      padding: 18px;
-    }
-
-    .chart-title {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-
-    .chart-title h2 {
-      margin: 0;
-      font-size: 18px;
-    }
-
-    .bars {
+    /* Mosaicos de niveles (estilo íconos visionOS) */
+    .tiles {
       display: grid;
-      grid-template-columns: repeat(10, 1fr);
-      gap: 10px;
-      height: 240px;
-      align-items: end;
-      border-left: 1px solid var(--line);
-      border-bottom: 1px solid var(--line);
-      padding: 10px 8px 0 12px;
-      background: linear-gradient(180deg, rgba(255,255,255,.5), rgba(244,247,244,.72));
-      border-radius: 8px;
+      grid-auto-flow: column;
+      grid-auto-columns: 88px;
+      gap: 14px;
+      overflow-x: auto;
+      padding: 10px 4px 6px;
+      scroll-snap-type: x proximity;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255,255,255,.2) transparent;
     }
 
-    .bar-wrap {
-      min-width: 0;
+    .tile {
+      border: 0;
+      background: none;
+      padding: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 7px;
+      gap: 8px;
+      scroll-snap-align: start;
+      color: var(--text);
     }
 
-    .bar {
-      width: 100%;
-      max-width: 46px;
-      min-height: 2px;
-      border-radius: 8px 8px 0 0;
-      background: linear-gradient(180deg, var(--sky), var(--sage-dark));
+    .tile-icon {
       position: relative;
+      width: 72px;
+      height: 72px;
+      border-radius: 22px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(160deg, rgba(255,255,255,.16), rgba(255,255,255,.04));
+      border: 1px solid var(--edge);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 12px 26px rgba(0,0,0,.28);
+      transition: transform .25s var(--ease), box-shadow .25s var(--ease), background .25s var(--ease);
     }
 
-    .bar-label {
+    .tile-icon svg { width: 26px; height: 26px; }
+    .tile:hover .tile-icon { transform: translateY(-3px) scale(1.04); }
+
+    .tile.active .tile-icon {
+      background: linear-gradient(160deg, rgba(255,255,255,.26), rgba(255,255,255,.08));
+      box-shadow: 0 0 0 2px rgba(255,255,255,.85), 0 16px 34px rgba(0,0,0,.35);
+    }
+
+    .tile.hot .tile-icon { background: linear-gradient(160deg, rgba(255,107,94,.4), rgba(255,107,94,.1)); }
+
+    .tile-badge {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 6px;
+      display: grid;
+      place-items: center;
+      border-radius: 11px;
       font-size: 11px;
-      color: var(--muted);
+      font-weight: 700;
+      background: rgba(30,28,26,.85);
+      border: 1px solid var(--edge);
+    }
+
+    .tile-name { font-size: 11.5px; font-weight: 600; text-align: center; line-height: 1.2; max-width: 88px; }
+    .tile-sub { font-size: 10.5px; color: var(--text-3); margin-top: -5px; }
+
+    /* Tarjetas internas */
+    .grid-2 { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+
+    .card {
+      background: rgba(255,255,255,.05);
+      border: 1px solid var(--edge-soft);
+      border-radius: 22px;
+      padding: 18px;
+      min-width: 0;
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .card h2 { margin: 0; font-size: 15px; letter-spacing: -.01em; }
+    .card .sub { color: var(--text-3); font-size: 12px; margin-top: 3px; }
+    .big { font-size: 28px; font-weight: 750; letter-spacing: -.02em; }
+    .big small { font-size: 12px; color: var(--text-3); font-weight: 500; margin-inline-start: 6px; }
+
+    .seg {
+      display: inline-flex;
+      padding: 3px;
+      gap: 2px;
+      border-radius: 999px;
+      background: rgba(0,0,0,.22);
+      border: 1px solid var(--edge-soft);
+    }
+
+    .seg button {
+      border: 0;
+      background: transparent;
+      color: var(--text-2);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .seg button.on { background: rgba(255,255,255,.16); color: var(--text); }
+
+    .chart { width: 100%; height: 210px; display: block; overflow: visible; }
+    .chart text { fill: var(--text-3); font-size: 10.5px; }
+    .chart .grid-line { stroke: rgba(255,255,255,.07); }
+    .chart .line { fill: none; stroke: var(--blue-2); stroke-width: 2.6; stroke-linejoin: round; stroke-linecap: round; filter: drop-shadow(0 6px 10px rgba(61,92,255,.55)); }
+    .chart .pt { fill: #fff; stroke: var(--blue); stroke-width: 2.5; }
+    .chart .peak-label { fill: var(--text); font-weight: 700; font-size: 11px; }
+
+    .chart-tip {
+      position: absolute;
+      pointer-events: none;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: rgba(20,18,17,.85);
+      border: 1px solid var(--edge);
+      font-size: 12px;
       white-space: nowrap;
+      transform: translate(-50%, -120%);
+      opacity: 0;
+      transition: opacity .15s;
     }
 
-    .bar-value {
-      font-size: 11px;
-      font-weight: 850;
-      color: #324047;
-      min-height: 15px;
+    .chart-wrap { position: relative; }
+
+    .hbars { display: grid; gap: 11px; }
+    .hbar { display: grid; grid-template-columns: 110px 1fr 56px; align-items: center; gap: 10px; font-size: 12px; }
+    .hbar .name { color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hbar .track { height: 9px; border-radius: 6px; background: rgba(255,255,255,.06); overflow: hidden; }
+    .hbar .fill { height: 100%; border-radius: 6px; background: linear-gradient(90deg, var(--blue), var(--blue-2)); box-shadow: 0 0 14px rgba(61,92,255,.5); transition: width .7s var(--ease); }
+    .hbar.green .fill { background: linear-gradient(90deg, var(--green-dark), var(--green)); box-shadow: 0 0 14px rgba(52,195,107,.45); }
+    .hbar .val { text-align: end; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .hbar.current .name { color: var(--text); font-weight: 700; }
+
+    /* Lista de movimientos */
+    .list { display: grid; gap: 4px; }
+    .row {
+      display: grid;
+      grid-template-columns: 36px 1fr auto auto;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 8px;
+      border-radius: 14px;
+      transition: background .2s;
     }
+    .row:hover { background: var(--glass-soft); }
+    .row-icon { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; font-size: 11px; font-weight: 800; }
+    .row strong { display: block; font-size: 13px; }
+    .row small { color: var(--text-3); font-size: 11.5px; }
+    .row .amount { font-weight: 750; font-variant-numeric: tabular-nums; font-size: 13px; }
+
+    .chip { padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; font-variant-numeric: tabular-nums; background: rgba(255,255,255,.08); }
+    .chip.good { color: #7ee2a4; background: rgba(52,195,107,.16); }
+    .chip.warn { color: #ffd08a; background: rgba(242,177,76,.17); }
+    .chip.hot { color: #ffa198; background: rgba(255,107,94,.18); }
+
+    /* Métricas */
+    .metric { padding: 16px; border-radius: 20px; background: rgba(255,255,255,.05); border: 1px solid var(--edge-soft); }
+    .metric span { display: block; font-size: 11.5px; color: var(--text-3); }
+    .metric strong { display: block; font-size: clamp(20px, 2vw, 26px); margin-top: 6px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+    .metric small { display: block; margin-top: 4px; font-size: 11px; color: var(--text-3); }
+
+    /* Tabla */
+    .table-scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 640px; font-variant-numeric: tabular-nums; }
+    th, td { padding: 9px 10px; text-align: end; border-bottom: 1px solid var(--edge-soft); font-size: 13px; }
+    th { color: var(--text-3); font-weight: 600; font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; }
+    th:first-child, td:first-child { text-align: start; font-weight: 700; }
+    tbody tr:hover td { background: rgba(255,255,255,.03); }
+    td .pct-good { color: #7ee2a4; font-weight: 700; }
+    td .pct-warn { color: #ffd08a; font-weight: 700; }
+    td .pct-hot { color: #ffa198; font-weight: 700; }
+
+    .input {
+      width: 100%;
+      min-height: 38px;
+      border-radius: 12px;
+      border: 1px solid var(--edge-soft);
+      background: rgba(0,0,0,.22);
+      padding: 0 12px;
+      outline: none;
+      text-align: end;
+      font-variant-numeric: tabular-nums;
+      transition: border-color .2s, box-shadow .2s;
+    }
+
+    .input:focus { border-color: var(--blue-2); box-shadow: 0 0 0 3px rgba(61,92,255,.3); }
+    select.input { text-align: start; appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--text-2) 50%), linear-gradient(135deg, var(--text-2) 50%, transparent 50%); background-position: calc(100% - 16px) 16px, calc(100% - 11px) 16px; background-size: 5px 5px; background-repeat: no-repeat; padding-inline-end: 30px; }
+    select.input option { background: #2b2623; color: var(--text); }
+    td .input { max-width: 150px; margin-inline-start: auto; display: block; }
+
+    /* Gráfico de columnas (comparar) */
+    .cols { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(46px, 1fr); align-items: end; gap: 10px; height: 230px; padding-top: 22px; overflow-x: auto; }
+    .col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; height: 100%; min-width: 0; }
+    .col .bar { width: 70%; max-width: 38px; border-radius: 10px 10px 4px 4px; background: linear-gradient(180deg, var(--blue-2), var(--blue)); box-shadow: 0 0 18px rgba(61,92,255,.45); transition: height .7s var(--ease); }
+    .col.current .bar { background: linear-gradient(180deg, #9fb0ff, var(--blue-2)); box-shadow: 0 0 0 2px rgba(255,255,255,.7), 0 0 22px rgba(61,92,255,.6); }
+    .col .v { font-size: 10.5px; font-weight: 700; }
+    .col .l { font-size: 10px; color: var(--text-3); text-align: center; line-height: 1.15; height: 24px; overflow: hidden; }
+
+    /* ---------- Panel derecho ---------- */
+    .side-right { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+    .side-right h3 { margin: 0; font-size: 15px; }
+    .gauge-wrap { position: relative; width: 100%; max-width: 250px; margin: 0 auto; }
+    .gauge { width: 100%; display: block; }
+    .gauge-center { position: absolute; inset: 34% 0 auto; text-align: center; }
+    .gauge-center strong { display: block; font-size: 28px; letter-spacing: -.02em; }
+    .gauge-center small { display: block; color: var(--text-3); font-size: 11.5px; margin-top: 2px; }
+    .gauge-note { text-align: center; color: var(--text-2); font-size: 12px; margin-top: -8px; }
+
+    .legend { display: grid; gap: 8px; font-size: 12.5px; }
+    .legend div { display: grid; grid-template-columns: 12px 1fr auto; gap: 10px; align-items: center; }
+    .legend i { width: 10px; height: 10px; border-radius: 3px; }
+    .legend span { color: var(--text-2); }
+    .legend b { font-variant-numeric: tabular-nums; }
+
+    .quick { display: grid; gap: 10px; padding: 14px; border-radius: 20px; background: rgba(255,255,255,.05); border: 1px solid var(--edge-soft); }
+    .quick label { font-size: 11.5px; color: var(--text-3); display: block; margin-bottom: 5px; }
+    .quick .pill.primary { justify-content: center; width: 100%; min-height: 42px; }
+
+    .alerts { display: grid; gap: 8px; }
+    .alert { display: grid; grid-template-columns: 32px 1fr auto; gap: 10px; align-items: center; padding: 10px; border-radius: 16px; background: rgba(255,255,255,.04); border: 1px solid var(--edge-soft); cursor: pointer; transition: background .2s; }
+    .alert:hover { background: var(--glass-soft); }
+    .alert .ic { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; background: rgba(255,255,255,.08); }
+    .alert .ic svg { width: 16px; height: 16px; }
+    .alert.hot .ic { background: rgba(255,107,94,.2); color: var(--coral); }
+    .alert strong { display: block; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .alert small { color: var(--text-3); font-size: 11px; }
+    .alert .progress { grid-column: 2 / 4; height: 4px; border-radius: 2px; background: rgba(255,255,255,.08); overflow: hidden; }
+    .alert .progress i { display: block; height: 100%; background: var(--blue-2); border-radius: 2px; }
+    .alert.hot .progress i { background: var(--coral); }
+    .link-btn { border: 0; background: none; color: var(--blue-2); font-size: 12.5px; font-weight: 600; padding: 4px; justify-self: center; }
+
+    /* Selector de entorno */
+    .env-picker { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .env-swatch { aspect-ratio: 1; border-radius: 14px; border: 1px solid var(--edge); position: relative; overflow: hidden; }
+    .env-swatch.on { box-shadow: 0 0 0 2px #fff; }
+    .env-swatch[data-env="living"] { background: linear-gradient(160deg, #c9b393, #8a6a4c 50%, #3c2d22); }
+    .env-swatch[data-env="jardin"] { background: linear-gradient(160deg, #b9d0a2, #4f6e46 50%, #1f3022); }
+    .env-swatch[data-env="noche"] { background: linear-gradient(160deg, #6f7fb8, #2c3b66 50%, #121a31); }
+    .env-swatch[data-env="nieve"] { background: linear-gradient(160deg, #e3ecf3, #8ea3b5 50%, #3b4a59); }
+    .env-names { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; font-size: 10.5px; color: var(--text-3); text-align: center; margin-top: -4px; }
+
+    .view { display: none; flex-direction: column; gap: 16px; animation: viewIn .45s var(--ease); }
+    .view.on { display: flex; }
+
+    @keyframes viewIn {
+      from { opacity: 0; transform: translateY(10px) scale(.99); filter: blur(6px); }
+      to { opacity: 1; transform: none; filter: none; }
+    }
+
+    .grabber { width: 120px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.25); margin: 14px auto 0; }
 
     .toast {
       position: fixed;
-      right: 18px;
-      bottom: 18px;
-      background: #172026;
-      color: white;
-      padding: 12px 14px;
-      border-radius: 8px;
-      box-shadow: 0 14px 40px rgba(0,0,0,.22);
+      left: 50%;
+      bottom: 26px;
+      z-index: 20;
+      transform: translate(-50%, 16px);
+      padding: 11px 18px;
+      border-radius: 999px;
+      background: rgba(30,27,25,.78);
+      -webkit-backdrop-filter: var(--blur);
+      backdrop-filter: var(--blur);
+      border: 1px solid var(--edge);
+      box-shadow: 0 18px 40px rgba(0,0,0,.35);
+      font-size: 13px;
+      font-weight: 600;
       opacity: 0;
-      transform: translateY(10px);
       pointer-events: none;
-      transition: opacity .18s ease, transform .18s ease;
+      transition: opacity .25s var(--ease), transform .25s var(--ease);
     }
 
-    .toast.show {
-      opacity: 1;
-      transform: translateY(0);
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 1280px) {
+      .scene { grid-template-columns: 210px minmax(0, 1fr); }
+      .side-right { grid-column: 1 / -1; position: static; max-height: none; transform: none; display: grid; grid-template-columns: repeat(3, 1fr); align-items: start; }
+      .side-right > * { min-width: 0; }
     }
 
-    @media (max-width: 900px) {
-      header, .layout {
-        grid-template-columns: 1fr;
-      }
-
-      .actions {
-        justify-content: flex-start;
-      }
-
-      .control-panel {
-        position: static;
-      }
-
-      .dashboard {
-        grid-template-columns: repeat(2, 1fr);
-      }
+    @media (max-width: 980px) {
+      .scene { grid-template-columns: 1fr; transform: none !important; }
+      .side-left { position: static; transform: none; min-height: 0; max-height: none; flex-direction: row; flex-wrap: wrap; align-items: center; padding: 10px; }
+      .side-left .account { padding: 4px 8px; flex: 1 1 100%; }
+      .side-left .nav-btn { width: auto; flex: 1 1 auto; justify-content: center; }
+      .nav-sep, .nav-spacer, .sync-card { display: none; }
+      .side-right { grid-template-columns: 1fr 1fr; }
+      .grid-2, .grid-4 { grid-template-columns: 1fr 1fr; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .main { min-height: 0; }
     }
 
-    @media (max-width: 560px) {
-      .app-shell {
-        width: min(100% - 20px, 1180px);
-        padding-top: 18px;
-      }
+    @media (max-width: 620px) {
+      .stage { padding: 10px; }
+      .main { padding: 18px 14px; }
+      .side-right { grid-template-columns: 1fr; }
+      .grid-4 { grid-template-columns: 1fr 1fr; }
+      .head-kpis { gap: 16px; text-align: start; }
+      .nav-btn span.label { display: none; }
+      .hbar { grid-template-columns: 90px 1fr 50px; }
+    }
 
-      .dashboard, .mini-grid {
-        grid-template-columns: 1fr;
-      }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .scene { transform: none !important; }
+    }
 
-      .actions {
-        width: 100%;
-      }
-
-      .btn {
-        flex: 1 1 150px;
-        justify-content: center;
-      }
-
-      .bars {
-        gap: 6px;
-      }
-
-      .bar-label, .bar-value {
-        font-size: 10px;
-      }
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      .glass { background: rgba(44, 39, 36, .94); }
     }
   </style>
 </head>
-<body>
-  <main class="app-shell">
-    <header>
-      <section class="brand">
-        <div class="eyebrow">Control de cuotas 2026</div>
-        <h1>Winter Garden</h1>
-        <p class="subtitle">Cargá el costo mensual de la escuela y la app calcula automáticamente el aumento mensual, acumulado anual y promedio para cada nivel.</p>
-      </section>
-      <section class="actions" aria-label="Acciones">
-        <button class="btn" id="exportBtn" type="button">Exportar CSV</button>
-        <button class="btn" id="resetBtn" type="button">Restaurar base</button>
-        <button class="btn primary" id="saveBtn" type="button">Guardar</button>
-      </section>
-    </header>
+<body data-env="living">
+  <div class="environment" aria-hidden="true">
+    <span class="plant"></span>
+    <span class="lamp"></span>
+    <span class="sofa"></span>
+    <span class="grain"></span>
+  </div>
 
-    <section class="layout">
-      <aside class="panel control-panel">
-        <div class="field">
-          <label for="levelSelect">Nivel / concepto</label>
-          <select id="levelSelect"></select>
-        </div>
-        <div class="field">
-          <label for="quickMonth">Carga rápida</label>
-          <select id="quickMonth"></select>
-        </div>
-        <div class="field">
-          <label for="quickAmount">Importe del mes</label>
-          <input id="quickAmount" type="number" min="0" step="100" placeholder="Ej: 410000">
-        </div>
-        <button class="btn primary" id="applyQuickBtn" type="button" style="width: 100%; justify-content: center;">Aplicar importe</button>
+  <div class="stage" id="stage">
+    <div class="scene" id="scene">
 
-        <div class="mini-grid">
-          <div class="metric">
-            <span>Primer importe</span>
-            <strong id="firstMetric">$0</strong>
+      <!-- Barra lateral -->
+      <nav class="glass side-left" aria-label="Secciones">
+        <div class="account">
+          <div class="avatar">WG</div>
+          <div>
+            <strong>Winter Garden</strong>
+            <small>Cuotas escolares 2026</small>
           </div>
-          <div class="metric">
-            <span>Último importe</span>
-            <strong id="lastMetric">$0</strong>
+        </div>
+        <button class="nav-btn active" data-view="resumen" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+          <span class="label">Resumen</span>
+        </button>
+        <button class="nav-btn" data-view="detalle" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>
+          <span class="label">Detalle mensual</span>
+          <span class="count" id="pendingCount" title="Meses sin cargar">0</span>
+        </button>
+        <button class="nav-btn" data-view="comparar" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+          <span class="label">Comparar niveles</span>
+        </button>
+        <div class="nav-sep"></div>
+        <button class="nav-btn" id="exportBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+          <span class="label">Exportar CSV</span>
+        </button>
+        <button class="nav-btn" id="resetBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          <span class="label">Restaurar base</span>
+        </button>
+        <div class="nav-spacer"></div>
+        <div class="sync-card" id="syncCard">
+          <span class="dot"></span><span id="syncState">Conectando…</span>
+          <strong id="syncTitle">Datos compartidos</strong>
+          <small id="syncTime">Se guardan en el servidor</small>
+        </div>
+      </nav>
+
+      <!-- Panel principal -->
+      <main class="glass main">
+        <header class="main-head">
+          <div>
+            <h1 id="greeting">Hola</h1>
+            <p id="todayLine"></p>
           </div>
-          <div class="metric">
-            <span>Meses cargados</span>
-            <strong id="loadedMetric">0</strong>
+          <div class="head-kpis">
+            <div><span>Total abonado</span><strong id="totalPaid">$0</strong></div>
+            <div><span>Proyección diciembre</span><strong id="projectionMetric">$0</strong></div>
           </div>
-          <div class="metric">
-            <span>Proyección dic.</span>
-            <strong id="projectionMetric">$0</strong>
+        </header>
+
+        <div class="tiles" id="tiles" role="tablist" aria-label="Niveles"></div>
+
+        <!-- Vista: Resumen -->
+        <section class="view on" data-panel="resumen">
+          <div class="grid-2">
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <h2>Evolución de la cuota</h2>
+                  <div class="big"><span id="lastMetric">$0</span><small id="lastMetricHint">último importe</small></div>
+                </div>
+                <div class="seg" role="group" aria-label="Tipo de gráfico">
+                  <button class="on" type="button" data-mode="amount">Importe</button>
+                  <button type="button" data-mode="pct">Aumento %</button>
+                </div>
+              </div>
+              <div class="chart-wrap">
+                <svg class="chart" id="lineChart" viewBox="0 0 600 210" preserveAspectRatio="none" role="img" aria-label="Gráfico de evolución"></svg>
+                <div class="chart-tip" id="chartTip"></div>
+              </div>
+            </article>
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <h2>Aumento acumulado por nivel</h2>
+                  <div class="sub">Desde el primer mes cargado. Tocá un nivel para verlo.</div>
+                </div>
+              </div>
+              <div class="hbars" id="levelBars"></div>
+            </article>
           </div>
+
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <h2>Movimientos de <span id="selectedName">—</span></h2>
+                <div class="sub" id="lastIncreaseHint">Sin comparación todavía.</div>
+              </div>
+              <div class="actions">
+                <button class="pill" type="button" data-goto="detalle">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                  Editar
+                </button>
+                <button class="pill primary" type="button" id="saveBtn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12l5 5L20 7"/></svg>
+                  Guardar
+                </button>
+              </div>
+            </div>
+            <div class="list" id="moves"></div>
+          </article>
+        </section>
+
+        <!-- Vista: Detalle -->
+        <section class="view" data-panel="detalle">
+          <div class="grid-4">
+            <div class="metric"><span>Aumento acumulado</span><strong id="annualIncrease">0%</strong><small>Primer a último mes cargado</small></div>
+            <div class="metric"><span>Último aumento</span><strong id="lastIncrease">0%</strong><small id="lastIncreaseHint2">—</small></div>
+            <div class="metric"><span>Promedio mensual</span><strong id="avgIncrease">0%</strong><small>Meses con variación</small></div>
+            <div class="metric"><span>Meses cargados</span><strong id="loadedMetric">0</strong><small>de 10 (marzo a diciembre)</small></div>
+          </div>
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <h2>Detalle mensual · <span id="selectedBadge">—</span></h2>
+                <div class="sub">Editá cualquier importe: los cálculos se actualizan al instante y se guardan al salir del campo.</div>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Mes</th>
+                    <th>Importe</th>
+                    <th>Aumento mes</th>
+                    <th>Acumulado</th>
+                    <th>Diferencia vs. <span id="firstMonthName">primer mes</span></th>
+                  </tr>
+                </thead>
+                <tbody id="monthRows"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- Vista: Comparar -->
+        <section class="view" data-panel="comparar">
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <h2>Cuota actual por nivel</h2>
+                <div class="sub">Último importe cargado de cada nivel.</div>
+              </div>
+            </div>
+            <div class="cols" id="compareCols"></div>
+          </article>
+          <div class="grid-2">
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <h2>Último aumento mensual</h2>
+                  <div class="sub">Variación del último mes cargado vs. el anterior.</div>
+                </div>
+              </div>
+              <div class="hbars" id="lastBars"></div>
+            </article>
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <h2>Aumento promedio mensual</h2>
+                  <div class="sub">Promedio de las variaciones de cada nivel.</div>
+                </div>
+              </div>
+              <div class="hbars" id="avgBars"></div>
+            </article>
+          </div>
+        </section>
+
+        <div class="grabber" aria-hidden="true"></div>
+      </main>
+
+      <!-- Panel derecho -->
+      <aside class="glass side-right" aria-label="Objetivo y carga rápida">
+        <div>
+          <div class="card-head" style="margin-bottom:4px">
+            <h3>Aumento vs. referencia</h3>
+            <span class="chip" id="refChip">30%</span>
+          </div>
+          <div class="gauge-wrap">
+            <svg class="gauge" id="gauge" viewBox="0 0 220 170" aria-hidden="true"></svg>
+            <div class="gauge-center">
+              <strong id="gaugeValue">0%</strong>
+              <small id="gaugeSub">acumulado</small>
+            </div>
+          </div>
+          <div class="gauge-note" id="gaugeNote">—</div>
+          <div class="legend" id="legend" style="margin-top:14px"></div>
+        </div>
+
+        <div class="quick">
+          <h3>Carga rápida</h3>
+          <div>
+            <label for="levelSelect">Nivel / concepto</label>
+            <select class="input" id="levelSelect"></select>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <div>
+              <label for="quickMonth">Mes</label>
+              <select class="input" id="quickMonth"></select>
+            </div>
+            <div>
+              <label for="quickAmount">Importe</label>
+              <input class="input" id="quickAmount" type="number" inputmode="numeric" min="0" step="100" placeholder="410000">
+            </div>
+          </div>
+          <button class="pill primary" id="applyQuickBtn" type="button">Aplicar importe</button>
+          <div>
+            <label for="refInput">Referencia anual (inflación / tope) %</label>
+            <input class="input" id="refInput" type="number" min="1" max="500" step="0.5">
+          </div>
+        </div>
+
+        <div>
+          <div class="card-head" style="margin-bottom:8px">
+            <h3>Señales</h3>
+            <small style="color:var(--text-3)" id="alertsCount"></small>
+          </div>
+          <div class="alerts" id="alerts"></div>
+          <button class="link-btn" id="moreAlerts" type="button">Ver todos ›</button>
+        </div>
+
+        <div>
+          <h3 style="margin-bottom:10px">Entorno</h3>
+          <div class="env-picker" id="envPicker">
+            <button class="env-swatch" data-env="living" type="button" aria-label="Living cálido"></button>
+            <button class="env-swatch" data-env="jardin" type="button" aria-label="Jardín de invierno"></button>
+            <button class="env-swatch" data-env="noche" type="button" aria-label="Noche"></button>
+            <button class="env-swatch" data-env="nieve" type="button" aria-label="Nieve"></button>
+          </div>
+          <div class="env-names" style="margin-top:6px"><span>Living</span><span>Jardín</span><span>Noche</span><span>Nieve</span></div>
         </div>
       </aside>
-
-      <section class="main">
-        <section class="panel dashboard" aria-label="Resumen">
-          <article class="dash-item">
-            <div class="label">Aumento acumulado</div>
-            <div class="value" id="annualIncrease">0%</div>
-            <div class="hint">Desde el primer mes cargado hasta el último.</div>
-          </article>
-          <article class="dash-item">
-            <div class="label">Último aumento</div>
-            <div class="value" id="lastIncrease">0%</div>
-            <div class="hint" id="lastIncreaseHint">Sin comparación todavía.</div>
-          </article>
-          <article class="dash-item">
-            <div class="label">Promedio mensual</div>
-            <div class="value" id="avgIncrease">0%</div>
-            <div class="hint">Promedio de meses con variación.</div>
-          </article>
-          <article class="dash-item">
-            <div class="label">Total abonado</div>
-            <div class="value" id="totalPaid">$0</div>
-            <div class="hint">Suma de los meses cargados.</div>
-          </article>
-        </section>
-
-        <section class="panel table-panel">
-          <div class="table-head">
-            <h2>Detalle mensual</h2>
-            <span class="badge" id="selectedBadge">Maternal 1 Y 2</span>
-          </div>
-          <div class="scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>Mes</th>
-                  <th>Importe</th>
-                  <th>Aumento mes</th>
-                  <th>Acumulado</th>
-                  <th>Diferencia vs. marzo</th>
-                </tr>
-              </thead>
-              <tbody id="monthRows"></tbody>
-            </table>
-          </div>
-        </section>
-
-        <section class="panel chart-panel">
-          <div class="chart-title">
-            <h2>Evolución del importe</h2>
-            <span class="muted" id="chartHint">Valores precargados desde la planilla.</span>
-          </div>
-          <div class="bars" id="bars" aria-label="Gráfico de cuotas por mes"></div>
-        </section>
-      </section>
-    </section>
-  </main>
+    </div>
+  </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
     const months = ["Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
     const storageKey = "winter-garden-cuotas-2026-v2";
+    const envKey = "winter-garden-entorno";
     const baseData = {
       "Maternal 1 Y 2": [287100, 315810, 331600, 348179, 348179, null, null, null, null, null],
       "Jardín 3 y 4": [174600, 185900, 192395, 199115, 199115, null, null, null, null, null],
@@ -558,39 +969,56 @@
       "Inglés KEY/PRE/FIRST": [206100, 219440, 227120, 235069, 235069, null, null, null, null, null],
       "Advance": [null, 229370, 237398, null, null, null, null, null, null, null]
     };
+    const segColors = ["#3d5cff", "#34c36b", "#e0567f", "#8d6cf0", "#33b8b0", "#f2b14c", "#ff6b5e", "#6c84ff", "#9bd46a", "#d58cf0"];
 
     let state = loadLocalState();
+    let chartMode = "amount";
+    let showAllAlerts = false;
 
-    const levelSelect = document.getElementById("levelSelect");
-    const quickMonth = document.getElementById("quickMonth");
-    const quickAmount = document.getElementById("quickAmount");
-    const monthRows = document.getElementById("monthRows");
-    const bars = document.getElementById("bars");
-    const toast = document.getElementById("toast");
+    const $ = id => document.getElementById(id);
+    const levelSelect = $("levelSelect");
+    const quickMonth = $("quickMonth");
+    const quickAmount = $("quickAmount");
+    const monthRows = $("monthRows");
+    const toast = $("toast");
 
+    /* ---------- Estado ---------- */
     function cloneBase() {
       return JSON.parse(JSON.stringify(baseData));
     }
 
     function normalizeState(candidate) {
+      const data = { ...cloneBase(), ...(candidate?.data || {}) };
+      const selected = candidate?.selected && data[candidate.selected] ? candidate.selected : Object.keys(data)[0];
+      const reference = Number(candidate?.reference);
       return {
-        selected: candidate?.selected || "Maternal 1 Y 2",
-        data: { ...cloneBase(), ...(candidate?.data || {}) }
+        selected,
+        reference: Number.isFinite(reference) && reference > 0 ? reference : 30,
+        data
       };
     }
 
     function loadLocalState() {
       try {
         const raw = localStorage.getItem(storageKey);
-        if (!raw) return normalizeState();
-        return normalizeState(JSON.parse(raw));
+        return normalizeState(raw ? JSON.parse(raw) : null);
       } catch {
         return normalizeState();
       }
     }
 
     function saveLocalState() {
-      localStorage.setItem(storageKey, JSON.stringify(state));
+      try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch {}
+    }
+
+    function setSync(online, text) {
+      $("syncCard").classList.toggle("offline", !online);
+      $("syncState").textContent = online ? "Sincronizado" : "Sin conexión";
+      $("syncTime").textContent = text;
+    }
+
+    function timeNow() {
+      return new Intl.DateTimeFormat("es-AR", { hour: "2-digit", minute: "2-digit" }).format(new Date());
     }
 
     async function saveState(message = "Guardado") {
@@ -602,8 +1030,10 @@
           body: JSON.stringify(state)
         });
         if (!response.ok) throw new Error("No se pudo guardar");
+        setSync(true, `Último guardado ${timeNow()}`);
         showToast(message);
       } catch {
+        setSync(false, "Guardado en este equipo");
         showToast("Guardado localmente; se sincronizará al reconectar");
       }
     }
@@ -617,37 +1047,48 @@
           state = normalizeState(remoteState);
           saveLocalState();
           render();
-          showToast("Datos sincronizados");
+          setSync(true, `Actualizado ${timeNow()}`);
         } else if (localStorage.getItem(storageKey)) {
           await saveState("Datos locales sincronizados");
+        } else {
+          setSync(true, `Actualizado ${timeNow()}`);
         }
       } catch {
-        showToast("Sin conexión al servidor: se muestran datos locales");
+        setSync(false, "Mostrando datos de este equipo");
       }
     }
 
+    /* ---------- Formatos ---------- */
     function money(value) {
-      if (value === null || value === undefined || Number.isNaN(value)) return "-";
+      if (value === null || value === undefined || !Number.isFinite(value)) return "-";
       return new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 }).format(value);
     }
 
+    function moneyShort(value) {
+      if (!Number.isFinite(value)) return "-";
+      if (Math.abs(value) >= 1e6) return "$" + (value / 1e6).toLocaleString("es-AR", { maximumFractionDigits: 2 }) + "M";
+      if (Math.abs(value) >= 1e3) return "$" + Math.round(value / 1e3).toLocaleString("es-AR") + "k";
+      return "$" + Math.round(value);
+    }
+
     function pct(value) {
-      if (value === null || value === undefined || Number.isNaN(value)) return "-";
+      if (value === null || value === undefined || !Number.isFinite(value)) return "-";
       return new Intl.NumberFormat("es-AR", { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(value);
     }
 
     function cleanNumber(value) {
       if (value === "" || value === null || value === undefined) return null;
       const parsed = Number(value);
-      return Number.isFinite(parsed) ? parsed : null;
+      return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
     }
 
-    function getSeries() {
-      return state.data[state.selected] || [];
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" })[char]);
     }
 
-    function loadedValues() {
-      return getSeries().filter(value => value !== null && value !== undefined && Number.isFinite(value));
+    /* ---------- Cálculos ---------- */
+    function getSeries(level = state.selected) {
+      return state.data[level] || [];
     }
 
     function previousLoaded(series, index) {
@@ -659,6 +1100,11 @@
 
     function firstLoaded(series) {
       const index = series.findIndex(Number.isFinite);
+      return index >= 0 ? { value: series[index], index } : null;
+    }
+
+    function lastLoaded(series) {
+      const index = series.map(Number.isFinite).lastIndexOf(true);
       return index >= 0 ? { value: series[index], index } : null;
     }
 
@@ -676,6 +1122,21 @@
       return current / first.value - 1;
     }
 
+    function stats(series) {
+      const values = series.filter(Number.isFinite);
+      const first = firstLoaded(series);
+      const last = lastLoaded(series);
+      const changes = series.map((_, i) => ({ i, v: calcMonthly(series, i) })).filter(c => Number.isFinite(c.v));
+      const avg = changes.length ? changes.reduce((a, c) => a + c.v, 0) / changes.length : null;
+      const lastChange = changes.length ? changes.at(-1) : null;
+      const annual = first && last && first.value ? last.value / first.value - 1 : null;
+      const total = values.reduce((a, b) => a + b, 0);
+      // Proyección: sólo se proyectan los meses posteriores al último cargado (corrige el cálculo anterior).
+      const remaining = last ? months.length - 1 - last.index : 0;
+      const projection = last ? Math.round(last.value * Math.pow(1 + (avg || 0), Math.max(remaining, 0))) : null;
+      return { values, first, last, changes, avg, lastChange, annual, total, projection };
+    }
+
     function pctClass(value) {
       if (!Number.isFinite(value)) return "";
       if (value >= .08) return "hot";
@@ -683,13 +1144,46 @@
       return "good";
     }
 
-    function projection(series) {
-      const values = loadedValues();
-      if (!values.length) return null;
-      const changes = series.map((_, i) => calcMonthly(series, i)).filter(Number.isFinite);
-      const avg = changes.length ? changes.reduce((a, b) => a + b, 0) / changes.length : 0;
-      const missing = months.length - values.length;
-      return Math.round(values.at(-1) * Math.pow(1 + avg, Math.max(missing, 0)));
+    function levelIcon(level) {
+      const l = level.toLowerCase();
+      const p = 'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
+      if (l.includes("inglés") || l.includes("ingles")) return `<svg viewBox="0 0 24 24" ${p}><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/><path d="M8.5 11h7M8.5 14h4"/></svg>`;
+      if (l.startsWith("es ")) return `<svg viewBox="0 0 24 24" ${p}><path d="M22 9 12 4 2 9l10 5 10-5Z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg>`;
+      if (l.startsWith("ep ")) return `<svg viewBox="0 0 24 24" ${p}><path d="M4 19.5V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2Z"/><path d="M8 7h8"/></svg>`;
+      if (l.includes("advance")) return `<svg viewBox="0 0 24 24" ${p}><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/></svg>`;
+      if (l.includes("maternal")) return `<svg viewBox="0 0 24 24" ${p}><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></svg>`;
+      return `<svg viewBox="0 0 24 24" ${p}><rect x="3" y="12" width="8" height="8" rx="1.5"/><rect x="13" y="12" width="8" height="8" rx="1.5"/><rect x="8" y="3" width="8" height="8" rx="1.5"/></svg>`;
+    }
+
+    function initials(level) {
+      return level.replace(/[^A-Za-zÁÉÍÓÚÑáéíóúñ0-9 ]/g, "").split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase();
+    }
+
+    /* ---------- Render ---------- */
+    function renderHeader() {
+      const now = new Date();
+      const h = now.getHours();
+      $("greeting").textContent = h < 12 ? "Buen día" : h < 20 ? "Buenas tardes" : "Buenas noches";
+      const date = new Intl.DateTimeFormat("es-AR", { weekday: "long", day: "numeric", month: "long" }).format(now);
+      const pending = Object.values(state.data).reduce((a, s) => a + s.filter(v => !Number.isFinite(v)).length, 0);
+      const levels = Object.keys(state.data).length;
+      $("todayLine").textContent = `${date.charAt(0).toUpperCase() + date.slice(1)} · ${levels} niveles · ${pending} meses por cargar`;
+      const pendingSelected = getSeries().filter(v => !Number.isFinite(v)).length;
+      $("pendingCount").textContent = pendingSelected;
+      $("pendingCount").style.display = pendingSelected ? "" : "none";
+    }
+
+    function renderTiles() {
+      $("tiles").innerHTML = Object.keys(state.data).map(level => {
+        const s = stats(getSeries(level));
+        const hot = s.lastChange && s.lastChange.v >= .08;
+        const active = level === state.selected;
+        return `<button class="tile${active ? " active" : ""}${hot ? " hot" : ""}" type="button" role="tab" aria-selected="${active}" data-level="${escapeHtml(level)}">
+          <span class="tile-icon">${levelIcon(level)}<span class="tile-badge">${s.values.length}</span></span>
+          <span class="tile-name">${escapeHtml(level)}</span>
+          <span class="tile-sub">${moneyShort(s.last?.value)}</span>
+        </button>`;
+      }).join("");
     }
 
     function renderSelectors() {
@@ -698,6 +1192,29 @@
       quickMonth.innerHTML = months.map((month, index) => `<option value="${index}">${month}</option>`).join("");
       const nextEmpty = getSeries().findIndex(value => !Number.isFinite(value));
       quickMonth.value = String(nextEmpty >= 0 ? nextEmpty : months.length - 1);
+      $("refInput").value = state.reference;
+    }
+
+    function renderMetrics() {
+      const series = getSeries();
+      const s = stats(series);
+      const lastIdx = s.last?.index ?? -1;
+      const prev = previousLoaded(series, lastIdx);
+      const hint = prev && lastIdx >= 0 ? `Último aumento ${pct(s.lastChange?.v)} · ${months[prev.index]} a ${months[lastIdx]}` : "Sin comparación todavía.";
+
+      $("selectedName").textContent = state.selected;
+      $("selectedBadge").textContent = state.selected;
+      $("annualIncrease").textContent = pct(s.annual);
+      $("lastIncrease").textContent = pct(s.lastChange?.v);
+      $("lastIncreaseHint").textContent = hint;
+      $("lastIncreaseHint2").textContent = prev && lastIdx >= 0 ? `${months[prev.index]} a ${months[lastIdx]}` : "Sin comparación";
+      $("avgIncrease").textContent = pct(s.avg);
+      $("totalPaid").textContent = money(s.total);
+      $("lastMetric").textContent = money(s.last?.value);
+      $("lastMetricHint").textContent = s.last ? `${months[s.last.index].toLowerCase()} · ${pct(s.annual)} acumulado` : "sin datos";
+      $("loadedMetric").textContent = String(s.values.length);
+      $("projectionMetric").textContent = money(s.projection);
+      $("firstMonthName").textContent = s.first ? months[s.first.index].toLowerCase() : "primer mes";
     }
 
     function renderTable() {
@@ -708,150 +1225,344 @@
         const monthly = calcMonthly(series, index);
         const accumulated = calcAccumulated(series, index);
         const diff = Number.isFinite(value) && first ? value - first.value : null;
-        return `
-          <tr>
-            <td>${month}</td>
-            <td><input type="number" min="0" step="100" value="${Number.isFinite(value) ? value : ""}" data-month="${index}" aria-label="Importe ${month}"></td>
-            <td class="pct ${pctClass(monthly)}">${pct(monthly)}</td>
-            <td class="pct ${pctClass(accumulated)}">${pct(accumulated)}</td>
-            <td>${money(diff)}</td>
-          </tr>
-        `;
+        return `<tr>
+          <td>${month}</td>
+          <td><input class="input" type="number" inputmode="numeric" min="0" step="100" value="${Number.isFinite(value) ? value : ""}" data-month="${index}" aria-label="Importe ${month}" placeholder="—"></td>
+          <td><span class="pct-${pctClass(monthly)}">${pct(monthly)}</span></td>
+          <td><span class="pct-${pctClass(accumulated)}">${pct(accumulated)}</span></td>
+          <td>${money(diff)}</td>
+        </tr>`;
       }).join("");
     }
 
-    function renderMetrics() {
+    function renderLineChart() {
+      const svg = $("lineChart");
       const series = getSeries();
-      const values = loadedValues();
-      const first = firstLoaded(series);
-      const lastIndex = series.map(Number.isFinite).lastIndexOf(true);
-      const last = lastIndex >= 0 ? series[lastIndex] : null;
-      const annual = first && Number.isFinite(last) ? last / first.value - 1 : null;
-      const changes = series.map((_, i) => calcMonthly(series, i)).filter(Number.isFinite);
-      const avg = changes.length ? changes.reduce((a, b) => a + b, 0) / changes.length : null;
-      const lastChange = changes.length ? changes.at(-1) : null;
-      const total = values.reduce((a, b) => a + b, 0);
-      const prev = previousLoaded(series, lastIndex);
+      const W = 600, H = 210, padL = 8, padR = 8, padT = 26, padB = 24;
+      const vals = chartMode === "amount" ? series.map(v => Number.isFinite(v) ? v : null) : series.map((_, i) => calcMonthly(series, i));
+      const finite = vals.filter(Number.isFinite);
+      const step = (W - padL - padR) / (months.length - 1);
+      let max = Math.max(...finite, chartMode === "amount" ? 1 : .01);
+      let min = chartMode === "amount" ? Math.min(...finite, max) * .85 : Math.min(0, ...finite);
+      if (max === min) max = min + 1;
+      const x = i => padL + i * step;
+      const y = v => padT + (1 - (v - min) / (max - min)) * (H - padT - padB);
 
-      document.getElementById("selectedBadge").textContent = state.selected;
-      document.getElementById("annualIncrease").textContent = pct(annual);
-      document.getElementById("lastIncrease").textContent = pct(lastChange);
-      document.getElementById("avgIncrease").textContent = pct(avg);
-      document.getElementById("totalPaid").textContent = money(total);
-      document.getElementById("firstMetric").textContent = money(first?.value);
-      document.getElementById("lastMetric").textContent = money(last);
-      document.getElementById("loadedMetric").textContent = String(values.length);
-      document.getElementById("projectionMetric").textContent = money(projection(series));
-      document.getElementById("lastIncreaseHint").textContent = prev && lastIndex >= 0
-        ? `${months[prev.index]} a ${months[lastIndex]}`
-        : "Sin comparación todavía.";
+      let grid = "";
+      for (let g = 0; g <= 3; g++) {
+        const gy = padT + g * (H - padT - padB) / 3;
+        grid += `<line class="grid-line" x1="0" x2="${W}" y1="${gy}" y2="${gy}"/>`;
+      }
+      const labels = months.map((m, i) => `<text x="${x(i)}" y="${H - 4}" text-anchor="middle">${m.slice(0, 3)}</text>`).join("");
+
+      // Segmentos continuos (los meses vacíos cortan la línea)
+      const segs = [];
+      let cur = [];
+      vals.forEach((v, i) => {
+        if (Number.isFinite(v)) cur.push([x(i), y(v), v, i]);
+        else if (cur.length) { segs.push(cur); cur = []; }
+      });
+      if (cur.length) segs.push(cur);
+
+      const smooth = pts => pts.map((p, i) => {
+        if (i === 0) return `M${p[0]},${p[1]}`;
+        const prev = pts[i - 1];
+        const cx = (prev[0] + p[0]) / 2;
+        return `C${cx},${prev[1]} ${cx},${p[1]} ${p[0]},${p[1]}`;
+      }).join(" ");
+
+      const areas = segs.filter(s => s.length > 1).map(s => `<path d="${smooth(s)} L${s.at(-1)[0]},${H - padB} L${s[0][0]},${H - padB} Z" fill="url(#areaGrad)"/>`).join("");
+      const lines = segs.map(s => s.length > 1 ? `<path class="line" d="${smooth(s)}"/>` : "").join("");
+      const pts = segs.flat();
+      const peak = pts.reduce((a, p) => (!a || p[2] > a[2] ? p : a), null);
+      const dots = pts.map(p => `<circle class="pt" cx="${p[0]}" cy="${p[1]}" r="${p === peak ? 5 : 3.2}" data-i="${p[3]}"/>`).join("");
+      const fmt = v => chartMode === "amount" ? moneyShort(v) : pct(v);
+      const peakLabel = peak ? `<text class="peak-label" x="${Math.min(Math.max(peak[0], 30), W - 30)}" y="${peak[1] - 12}" text-anchor="middle">${fmt(peak[2])}</text>` : "";
+      const hits = months.map((_, i) => `<rect x="${x(i) - step / 2}" y="0" width="${step}" height="${H}" fill="transparent" data-i="${i}"/>`).join("");
+
+      svg.innerHTML = `<defs><linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d5cff" stop-opacity=".45"/><stop offset="1" stop-color="#3d5cff" stop-opacity="0"/></linearGradient></defs>
+        ${grid}${areas}${lines}${dots}${peakLabel}${labels}${hits}`;
+      svg.dataset.mode = chartMode;
     }
 
-    function renderChart() {
+    function hbarsHtml(items, { green = false, fmt = pct } = {}) {
+      const max = Math.max(...items.map(i => Number.isFinite(i.v) ? Math.abs(i.v) : 0), 0.0001);
+      return items.map(i => `<div class="hbar${green ? " green" : ""}${i.level === state.selected ? " current" : ""}" data-level="${escapeHtml(i.level)}" style="cursor:pointer">
+        <span class="name" title="${escapeHtml(i.level)}">${escapeHtml(i.level)}</span>
+        <span class="track"><span class="fill" style="width:${Number.isFinite(i.v) ? Math.max(2, Math.abs(i.v) / max * 100) : 0}%"></span></span>
+        <span class="val">${fmt(i.v)}</span>
+      </div>`).join("");
+    }
+
+    function renderLevelBars() {
+      const items = Object.keys(state.data).map(level => ({ level, v: stats(getSeries(level)).annual }))
+        .sort((a, b) => (b.v ?? -1) - (a.v ?? -1));
+      $("levelBars").innerHTML = hbarsHtml(items);
+    }
+
+    function renderMoves() {
       const series = getSeries();
-      const values = loadedValues();
-      const max = Math.max(...values, 1);
-      bars.innerHTML = months.map((month, index) => {
-        const value = series[index];
-        const height = Number.isFinite(value) ? Math.max(4, (value / max) * 190) : 2;
-        const label = month.slice(0, 3);
-        return `
-          <div class="bar-wrap">
-            <div class="bar-value">${Number.isFinite(value) ? money(value).replace(/\s/g, "") : ""}</div>
-            <div class="bar" style="height: ${height}px; opacity: ${Number.isFinite(value) ? 1 : .16};"></div>
-            <div class="bar-label">${label}</div>
-          </div>
-        `;
-      }).join("");
+      const rows = months.map((m, i) => ({ m, i, v: series[i], c: calcMonthly(series, i) })).filter(r => Number.isFinite(r.v)).reverse().slice(0, 5);
+      $("moves").innerHTML = rows.length ? rows.map((r, k) => `<div class="row">
+          <span class="row-icon" style="background:${segColors[r.i % segColors.length]}33;color:${segColors[r.i % segColors.length]}">${r.m.slice(0, 3).toUpperCase()}</span>
+          <span><strong>Cuota de ${r.m.toLowerCase()}</strong><small>${k === 0 ? "Último importe cargado" : `Acumulado ${pct(calcAccumulated(series, r.i))}`}</small></span>
+          <span class="chip ${pctClass(r.c)}">${Number.isFinite(r.c) ? (r.c >= 0 ? "+" : "") + pct(r.c) : "Base"}</span>
+          <span class="amount">${money(r.v)}</span>
+        </div>`).join("") : `<div class="sub" style="padding:10px">Todavía no hay importes cargados para este nivel.</div>`;
+    }
+
+    function renderCompare() {
+      const levels = Object.keys(state.data);
+      const lasts = levels.map(level => ({ level, s: stats(getSeries(level)) }));
+      const max = Math.max(...lasts.map(l => l.s.last?.value || 0), 1);
+      $("compareCols").innerHTML = lasts.map(({ level, s }) => `<div class="col${level === state.selected ? " current" : ""}" data-level="${escapeHtml(level)}" style="cursor:pointer" title="${escapeHtml(level)}: ${money(s.last?.value)}">
+          <span class="v">${moneyShort(s.last?.value)}</span>
+          <span class="bar" style="height:${s.last ? Math.max(4, s.last.value / max * 160) : 2}px"></span>
+          <span class="l">${escapeHtml(level)}</span>
+        </div>`).join("");
+      const byLast = lasts.map(l => ({ level: l.level, v: l.s.lastChange?.v ?? null })).sort((a, b) => (b.v ?? -1) - (a.v ?? -1));
+      const byAvg = lasts.map(l => ({ level: l.level, v: l.s.avg })).sort((a, b) => (b.v ?? -1) - (a.v ?? -1));
+      $("lastBars").innerHTML = hbarsHtml(byLast, { green: true });
+      $("avgBars").innerHTML = hbarsHtml(byAvg, { green: true });
+    }
+
+    function arcPath(cx, cy, r, a0, a1) {
+      const p = a => [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+      const [x0, y0] = p(a0), [x1, y1] = p(a1);
+      const large = a1 - a0 > Math.PI ? 1 : 0;
+      return `M${x0},${y0} A${r},${r} 0 ${large} 1 ${x1},${y1}`;
+    }
+
+    function renderGauge() {
+      const series = getSeries();
+      const s = stats(series);
+      const ref = state.reference / 100;
+      const cx = 110, cy = 112, r = 86;
+      const start = Math.PI * .8, end = Math.PI * 2.2, span = end - start;
+      const share = Number.isFinite(s.annual) ? Math.min(Math.max(s.annual, 0) / ref, 1) : 0;
+      const positives = s.changes.filter(c => c.v > 0);
+      const sumPos = positives.reduce((a, c) => a + c.v, 0) || 1;
+      let a = start, segs = "";
+      const gap = .03;
+      positives.forEach(c => {
+        const len = span * share * (c.v / sumPos);
+        if (len > gap * 1.5) segs += `<path d="${arcPath(cx, cy, r, a, a + len - gap)}" stroke="${segColors[c.i % segColors.length]}" stroke-width="16" stroke-linecap="round" fill="none"/>`;
+        a += len;
+      });
+      $("gauge").innerHTML = `<path d="${arcPath(cx, cy, r, start, end)}" stroke="rgba(255,255,255,.09)" stroke-width="16" stroke-linecap="round" fill="none"/>${segs}`;
+      $("gaugeValue").textContent = pct(s.annual);
+      $("gaugeSub").textContent = s.first ? `desde ${money(s.first.value)}` : "sin datos";
+      $("refChip").textContent = `Ref. ${state.reference.toLocaleString("es-AR")}%`;
+      const room = ref - (s.annual || 0);
+      $("gaugeNote").textContent = !Number.isFinite(s.annual) ? "Cargá al menos dos meses para comparar"
+        : room >= 0 ? `${Math.round(share * 100)}% de la referencia · margen ${pct(room)}`
+        : `Supera la referencia por ${pct(-room)}`;
+      $("legend").innerHTML = s.changes.length ? s.changes.map(c => `<div><i style="background:${segColors[c.i % segColors.length]}"></i><span>${months[c.i]}</span><b>${(c.v >= 0 ? "+" : "") + pct(c.v)}</b></div>`).join("")
+        : `<div><i></i><span>Sin variaciones todavía</span><b></b></div>`;
+    }
+
+    function renderAlerts() {
+      const items = Object.keys(state.data).map(level => {
+        const s = stats(getSeries(level));
+        const hot = s.lastChange && s.lastChange.v >= .08;
+        return { level, s, hot, score: (hot ? 10 : 0) + (s.annual || 0) };
+      }).sort((a, b) => b.score - a.score);
+      const shown = showAllAlerts ? items : items.slice(0, 4);
+      const iconHot = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>`;
+      const iconOk = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>`;
+      $("alerts").innerHTML = shown.map(({ level, s, hot }) => `<div class="alert${hot ? " hot" : ""}" data-level="${escapeHtml(level)}" role="button" tabindex="0">
+          <span class="ic">${hot ? iconHot : iconOk}</span>
+          <span style="min-width:0"><strong>${escapeHtml(level)}</strong><small>${hot ? `Aumento alto: ${pct(s.lastChange.v)}` : `${s.values.length} de ${months.length} meses cargados`}</small></span>
+          <span class="chip ${pctClass(s.annual)}">${pct(s.annual)}</span>
+          <span class="progress"><i style="width:${s.values.length / months.length * 100}%"></i></span>
+        </div>`).join("");
+      const hotCount = items.filter(i => i.hot).length;
+      $("alertsCount").textContent = hotCount ? `${hotCount} con aumento alto` : "Sin alertas";
+      $("moreAlerts").textContent = showAllAlerts ? "Ver menos ‹" : `Ver todos (${items.length}) ›`;
     }
 
     function render() {
+      renderHeader();
+      renderTiles();
       renderSelectors();
-      renderTable();
       renderMetrics();
-      renderChart();
+      renderTable();
+      renderLineChart();
+      renderLevelBars();
+      renderMoves();
+      renderCompare();
+      renderGauge();
+      renderAlerts();
+    }
+
+    function renderLive() {
+      renderHeader();
+      renderTiles();
+      renderMetrics();
+      renderLineChart();
+      renderLevelBars();
+      renderMoves();
+      renderCompare();
+      renderGauge();
+      renderAlerts();
+    }
+
+    /* ---------- Acciones ---------- */
+    function selectLevel(level) {
+      if (!state.data[level] || level === state.selected) return;
+      state.selected = level;
+      render();
+      saveState("Nivel seleccionado");
     }
 
     function exportCsv() {
+      const sep = ";";
+      const num = v => Number.isFinite(v) ? String(Math.round(v * 10000) / 10000).replace(".", ",") : "";
       const lines = [["Nivel", "Mes", "Importe", "Aumento mensual", "Aumento acumulado"]];
       Object.entries(state.data).forEach(([level, series]) => {
         months.forEach((month, index) => {
           const value = series[index];
-          lines.push([
-            level,
-            month,
-            Number.isFinite(value) ? value : "",
-            calcMonthly(series, index) ?? "",
-            calcAccumulated(series, index) ?? ""
-          ]);
+          lines.push([level, month, Number.isFinite(value) ? value : "", num(calcMonthly(series, index)), num(calcAccumulated(series, index))]);
         });
       });
-      const csv = lines.map(row => row.map(cell => `"${String(cell).replaceAll('"', '""')}"`).join(",")).join("\n");
+      const csv = "\ufeff" + lines.map(row => row.map(cell => `"${String(cell).replaceAll('"', '""')}"`).join(sep)).join("\r\n");
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
       link.download = "winter-garden-aumentos-2026.csv";
+      document.body.appendChild(link);
       link.click();
-      URL.revokeObjectURL(url);
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 500);
+      showToast("CSV exportado");
     }
 
     function showToast(message) {
       toast.textContent = message;
       toast.classList.add("show");
       window.clearTimeout(showToast.timer);
-      showToast.timer = window.setTimeout(() => toast.classList.remove("show"), 1800);
+      showToast.timer = window.setTimeout(() => toast.classList.remove("show"), 2000);
     }
 
-    function escapeHtml(value) {
-      return String(value).replace(/[&<>"']/g, char => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#039;"
-      })[char]);
+    function setView(view) {
+      document.querySelectorAll(".nav-btn[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === view));
+      document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.dataset.panel === view));
     }
 
-    levelSelect.addEventListener("change", () => {
-      state.selected = levelSelect.value;
-      render();
-      saveState("Nivel seleccionado");
+    function setEnv(env) {
+      document.body.dataset.env = env;
+      document.querySelectorAll(".env-swatch").forEach(s => s.classList.toggle("on", s.dataset.env === env));
+      try { localStorage.setItem(envKey, env); } catch {}
+    }
+
+    /* ---------- Eventos ---------- */
+    document.querySelectorAll(".nav-btn[data-view]").forEach(b => b.addEventListener("click", () => setView(b.dataset.view)));
+    document.querySelectorAll("[data-goto]").forEach(b => b.addEventListener("click", () => setView(b.dataset.goto)));
+
+    document.addEventListener("click", event => {
+      const target = event.target.closest("[data-level]");
+      if (target) selectLevel(target.dataset.level);
     });
+
+    $("alerts").addEventListener("keydown", event => {
+      const target = event.target.closest("[data-level]");
+      if (target && (event.key === "Enter" || event.key === " ")) { event.preventDefault(); selectLevel(target.dataset.level); }
+    });
+
+    levelSelect.addEventListener("change", () => selectLevel(levelSelect.value));
 
     monthRows.addEventListener("input", event => {
       const input = event.target.closest("input[data-month]");
       if (!input) return;
-      const monthIndex = Number(input.dataset.month);
-      state.data[state.selected][monthIndex] = cleanNumber(input.value);
-      renderMetrics();
-      renderChart();
+      state.data[state.selected][Number(input.dataset.month)] = cleanNumber(input.value);
+      renderLive();
+      // Refrescar porcentajes de la tabla sin perder el foco del campo
+      const series = getSeries();
+      const first = firstLoaded(series);
+      [...monthRows.rows].forEach((row, index) => {
+        const value = series[index];
+        const m = calcMonthly(series, index), a = calcAccumulated(series, index);
+        row.cells[2].innerHTML = `<span class="pct-${pctClass(m)}">${pct(m)}</span>`;
+        row.cells[3].innerHTML = `<span class="pct-${pctClass(a)}">${pct(a)}</span>`;
+        row.cells[4].textContent = money(Number.isFinite(value) && first ? value - first.value : null);
+      });
     });
 
     monthRows.addEventListener("change", () => saveState("Importe actualizado"));
 
-    document.getElementById("applyQuickBtn").addEventListener("click", () => {
+    $("applyQuickBtn").addEventListener("click", () => {
       const value = cleanNumber(quickAmount.value);
       if (!Number.isFinite(value)) {
         showToast("Ingresá un importe válido");
+        quickAmount.focus();
         return;
       }
       state.data[state.selected][Number(quickMonth.value)] = value;
       quickAmount.value = "";
       render();
-      saveState("Importe aplicado");
+      saveState(`Importe de ${months[Number(quickMonth.value)] || "mes"} aplicado`);
     });
 
-    document.getElementById("saveBtn").addEventListener("click", () => saveState("Cambios guardados"));
-    document.getElementById("exportBtn").addEventListener("click", exportCsv);
-    document.getElementById("resetBtn").addEventListener("click", () => {
-      const ok = confirm("¿Restaurar los datos originales de la planilla?");
-      if (!ok) return;
-      state = { selected: state.selected, data: cloneBase() };
+    quickAmount.addEventListener("keydown", e => { if (e.key === "Enter") $("applyQuickBtn").click(); });
+
+    $("refInput").addEventListener("change", () => {
+      const v = Number($("refInput").value);
+      if (!Number.isFinite(v) || v <= 0) { $("refInput").value = state.reference; return; }
+      state.reference = v;
+      renderGauge();
+      saveState("Referencia actualizada");
+    });
+
+    document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => {
+      chartMode = b.dataset.mode;
+      document.querySelectorAll(".seg button").forEach(x => x.classList.toggle("on", x === b));
+      renderLineChart();
+    }));
+
+    // Tooltip del gráfico
+    const tip = $("chartTip");
+    $("lineChart").addEventListener("mousemove", event => {
+      const el = event.target.closest("[data-i]");
+      if (!el) { tip.style.opacity = 0; return; }
+      const i = Number(el.dataset.i);
+      const series = getSeries();
+      const v = series[i];
+      if (!Number.isFinite(v)) { tip.style.opacity = 0; return; }
+      const svgRect = $("lineChart").getBoundingClientRect();
+      const wrapRect = tip.parentElement.getBoundingClientRect();
+      const px = (8 + i * (584 / (months.length - 1))) / 600 * svgRect.width;
+      tip.innerHTML = `<b>${months[i]}</b> · ${money(v)} · ${pct(calcMonthly(series, i))}`;
+      tip.style.left = `${px + svgRect.left - wrapRect.left}px`;
+      tip.style.top = `${event.clientY - wrapRect.top}px`;
+      tip.style.opacity = 1;
+    });
+    $("lineChart").addEventListener("mouseleave", () => { tip.style.opacity = 0; });
+
+    $("saveBtn").addEventListener("click", () => saveState("Cambios guardados"));
+    $("exportBtn").addEventListener("click", exportCsv);
+    $("resetBtn").addEventListener("click", () => {
+      if (!confirm("¿Restaurar los datos originales de la planilla?")) return;
+      state = { selected: state.selected, reference: state.reference, data: cloneBase() };
       render();
       saveState("Base restaurada");
     });
+    $("moreAlerts").addEventListener("click", () => { showAllAlerts = !showAllAlerts; renderAlerts(); });
 
+    document.querySelectorAll(".env-swatch").forEach(s => s.addEventListener("click", () => setEnv(s.dataset.env)));
+
+    // Parallax espacial suave (como visionOS)
+    const scene = $("scene");
+    const motionOk = window.matchMedia("(prefers-reduced-motion: no-preference) and (min-width: 981px) and (pointer: fine)");
+    window.addEventListener("pointermove", event => {
+      if (!motionOk.matches) return;
+      const rx = (event.clientY / window.innerHeight - .5) * -2.2;
+      const ry = (event.clientX / window.innerWidth - .5) * 3;
+      scene.style.setProperty("--rx", `${rx.toFixed(2)}deg`);
+      scene.style.setProperty("--ry", `${ry.toFixed(2)}deg`);
+    });
+
+    try { setEnv(localStorage.getItem(envKey) || "living"); } catch { setEnv("living"); }
     render();
     loadRemoteState();
   </script>
